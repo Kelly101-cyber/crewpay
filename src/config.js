@@ -42,7 +42,7 @@ export const FREIGHTER_API_URL =
 // below. A project ID is a public client identifier, not a secret.
 // Until it is set, "Connect phone wallet" explains that it isn't
 // switched on yet; the desktop extension path is unaffected.
-export const WALLETCONNECT_PROJECT_ID = "";
+export const WALLETCONNECT_PROJECT_ID = "d69bb02ce47d3935a7606a0aa44b0b86";
 export const WALLETCONNECT_SIGN_CLIENT_URL =
   "https://cdn.jsdelivr.net/npm/@walletconnect/sign-client@2.26.1/+esm";
 
