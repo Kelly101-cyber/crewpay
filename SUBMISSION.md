@@ -79,8 +79,7 @@ in seconds without a wallet — demo state is never presented as on-chain.
 - **Contract explorer:**
   https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS
 - **Demo video:** [TODO: paste demo video link after recording — see DEMO.md]
-- **Live demo:** [TODO: paste live demo URL if hosted, otherwise write
-  "Run locally: `npm start`, then open http://localhost:4173 (see README)"]
+- **Live demo:** https://kelly101-cyber.github.io/crewpay/ (demo mode works immediately; phone/extension wallet for testnet)
 
 ## Run it yourself (judges)
 
@@ -125,7 +124,7 @@ the world without bank accounts in the same country.
 
 ## Roadmap
 
-1. Prove and polish the end-to-end Freighter flow; host a live demo.
+1. Prove and polish the end-to-end wallet flow (live demo is hosted on GitHub Pages).
 2. Recipient onboarding help: one-click trustline setup and
    "you've been added to an invoice" claim links.
 3. Invoice management: cancel/refund before payment, due dates,

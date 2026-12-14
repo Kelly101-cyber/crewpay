@@ -11,6 +11,8 @@ has to trust one person to forward everyone else's money.
 
 Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
 
+**Live demo:** https://kelly101-cyber.github.io/crewpay/
+
 ## How it works
 
 1. **Create** an invoice: title, total amount, and 1–10 recipients with
