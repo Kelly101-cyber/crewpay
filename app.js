@@ -119,9 +119,9 @@ function showConnected() {
   $("#connect-wallet").textContent = wallet.kind === "extension"
     ? `Connected: ${shortAddress(wallet.address)}` : "Connect Freighter";
   $("#connect-phone").textContent = wallet.kind === "phone"
-    ? `Connected: ${shortAddress(wallet.address)}` : "Connect phone wallet";
+    ? `Connected: ${shortAddress(wallet.address)}` : "Connect wallet";
   $("#pairing-panel").hidden = true;
-  setWalletStatus(`${walletLabel()} connected on Stellar Testnet (fake money).`);
+  setWalletStatus(`${walletLabel()} connected on Stellar Testnet.`);
   if (currentInvoice) showPayment(currentInvoice);
 }
 
@@ -294,7 +294,7 @@ function showPayment(invoice, { scroll = false } = {}) {
   } else if (mode === "demo") {
     payButton.textContent = `Pay ${invoice.amount} USDC and split it (DEMO)`;
     payButton.disabled = false;
-    note.textContent = "Demo mode: this simulates the payment in your browser. No wallet, no blockchain, no real or fake money moves.";
+    note.textContent = "Demo mode — simulated in your browser. No wallet is used and no funds move.";
   } else if (mode === "testnet") {
     payButton.textContent = wallet
       ? `Pay ${invoice.amount} USDC on testnet and split it`

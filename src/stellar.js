@@ -112,7 +112,7 @@ async function connectExtensionWallet() {
   if (!freighter) {
     throw new Error(
       "Couldn't load the Freighter extension library. Check your " +
-      "internet connection, or use Connect phone wallet instead.",
+      "internet connection, or use Connect wallet instead.",
     );
   }
 
@@ -137,7 +137,7 @@ async function connectExtensionWallet() {
   if (network.networkPassphrase !== NETWORK_PASSPHRASE) {
     throw new Error(
       `Freighter is on the wrong network (${network.network || "unknown"}). ` +
-      "CrewPay only uses Stellar Testnet with fake money — open Freighter, " +
+      "CrewPay runs on Stellar Testnet only — open Freighter, " +
       "go to Settings → Network, choose Test Net, then connect again.",
     );
   }

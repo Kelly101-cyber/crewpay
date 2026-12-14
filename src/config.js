@@ -40,7 +40,7 @@ export const FREIGHTER_API_URL =
 // project ID: sign up free at https://cloud.reown.com, create a project
 // named CrewPay, allowlist the site's domain, and paste the project ID
 // below. A project ID is a public client identifier, not a secret.
-// Until it is set, "Connect phone wallet" explains that it isn't
+// Until it is set, "Connect wallet" explains that it isn't
 // switched on yet; the desktop extension path is unaffected.
 export const WALLETCONNECT_PROJECT_ID = "d69bb02ce47d3935a7606a0aa44b0b86";
 export const WALLETCONNECT_SIGN_CLIENT_URL =

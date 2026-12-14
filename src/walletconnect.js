@@ -148,7 +148,7 @@ export async function signXdrWithPhoneWallet(xdr, address) {
     const restored = await restorePhoneWallet();
     if (!restored) {
       throw new Error(
-        "Your phone wallet isn't connected anymore. Tap Connect phone " +
+        "Your phone wallet isn't connected anymore. Tap Connect wallet " +
         "wallet and approve in Varial, then try again.",
       );
     }

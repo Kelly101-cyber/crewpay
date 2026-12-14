@@ -36,7 +36,7 @@ Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
   invoices (`demo-…` addresses) stay simulated and are labelled DEMO.
   ⚠️ Not yet tested end-to-end with a real wallet (see below).
 - ✅ Phone-wallet signing (implemented, awaiting a real phone test):
-  **Connect phone wallet** pairs with the Varial mobile app over
+  **Connect wallet** pairs with the Varial mobile app over
   WalletConnect v2 (`stellar:testnet`, `stellar_signXDR`), with an
   "Open in Varial" deep link and copy-the-pairing-code fallback for
   same-phone use; sessions persist across visits. Needs a free Reown

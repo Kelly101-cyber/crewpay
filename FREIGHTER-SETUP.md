@@ -22,7 +22,7 @@ mobile wallets talk to websites:
 
 1. Open the CrewPay site in your phone browser (it must be hosted
    publicly, e.g. GitHub Pages — `localhost` links won't open on a phone).
-2. Tap **Connect phone wallet**, then **Open in Varial**. If that
+2. Tap **Connect wallet**, then **Open in Varial**. If that
    doesn't jump into the app, tap **Copy pairing code**, open Varial,
    tap the QR-scanner icon (top right), and paste the code.
 3. Approve the connection in Varial. Check it says **Test Net** and the

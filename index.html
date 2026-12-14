@@ -3,36 +3,52 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CrewPay — one payment, split automatically</title>
-  <meta name="description" content="Invoice links that auto-split a Stellar stablecoin payment between collaborators." />
+  <title>CrewPay — One payment. Your whole crew gets paid.</title>
+  <meta name="description" content="Create an invoice, define how the money gets split, and let smart contracts handle the payouts automatically. Built on Stellar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="#" aria-label="CrewPay home">
-        <svg class="logo-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#0b7a63"/>
-          <circle cx="10" cy="16" r="3" fill="#fff"/>
-          <circle cx="23" cy="9" r="2.4" fill="#fff" opacity="0.95"/>
-          <circle cx="23" cy="16" r="2.4" fill="#fff" opacity="0.7"/>
-          <circle cx="23" cy="23" r="2.4" fill="#fff" opacity="0.45"/>
-          <path d="M12.6 14.6 20.8 10.2M13 16h7.6M12.6 17.4l8.2 4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      <a class="logo" href="#top" aria-label="CrewPay home">
+        <svg class="logo-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="36" y2="36">
+              <stop offset="0" stop-color="#2f7bff"/>
+              <stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="34" height="34" rx="10" fill="url(#logo-grad)"/>
+          <circle cx="12" cy="18" r="3" fill="#fff"/>
+          <circle cx="25" cy="10" r="2.4" fill="#fff"/>
+          <circle cx="25" cy="18" r="2.4" fill="#fff" opacity="0.8"/>
+          <circle cx="25" cy="26" r="2.4" fill="#fff" opacity="0.6"/>
+          <path d="M14.6 16.4 22.6 11.4M15 18h7.6M14.6 19.6l8 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <span class="logo-word">Crew<span>Pay</span></span>
+        <span class="logo-word">CrewPay</span>
       </a>
+
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#about">About</a>
+      </nav>
+
       <div class="wallet-area">
-        <span class="badge"><span class="badge-dot" aria-hidden="true"></span>Stellar testnet · fake money only</span>
         <div class="wallet-buttons">
-          <button type="button" id="connect-phone" class="btn btn-primary-outline">Connect phone wallet</button>
-          <button type="button" id="connect-wallet" class="btn btn-quiet">Connect Freighter</button>
+          <button type="button" id="connect-phone" class="btn btn-primary">Connect wallet</button>
+          <button type="button" id="connect-wallet" class="btn btn-ghost">Connect Freighter</button>
         </div>
         <span id="wallet-status" class="wallet-status" aria-live="polite"></span>
         <div id="pairing-panel" class="pairing-panel" hidden>
+          <p class="pairing-title">Pair your phone wallet</p>
           <p>Approve the connection in the <strong>Varial</strong> app (set to <strong>Test Net</strong> first):</p>
           <p class="pairing-actions">
-            <a id="pairing-open" class="btn btn-primary-outline pairing-open" href="#">Open in Varial</a>
-            <button type="button" id="pairing-copy" class="btn btn-quiet">Copy pairing code</button>
+            <a id="pairing-open" class="btn btn-primary" href="#">Open in Varial</a>
+            <button type="button" id="pairing-copy" class="btn btn-ghost">Copy pairing code</button>
           </p>
           <p class="hint">If “Open in Varial” doesn't work, copy the pairing code, open Varial, tap the QR scanner icon (top right), and paste it there.</p>
         </div>
@@ -40,101 +56,294 @@
     </div>
   </header>
 
-  <main>
+  <main id="top">
+    <!-- Hero -->
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Split payments for collaborators</p>
-        <h1>One client payment.<br />Your whole crew gets paid.</h1>
-        <p class="lede">
-          Create an invoice link, set how the money should be split, and send it to your client.
-          They pay once — a Stellar smart contract sends everyone their share automatically,
-          with a public receipt. No chasing, no “I’ll transfer yours later”.
-        </p>
-        <ol class="steps">
-          <li>
-            <span class="step-num" aria-hidden="true">1</span>
-            <span><strong>Create</strong> an invoice and set the split, e.g. 70 / 20 / 10.</span>
-          </li>
-          <li>
-            <span class="step-num" aria-hidden="true">2</span>
-            <span><strong>Share</strong> the payment link with your client.</span>
-          </li>
-          <li>
-            <span class="step-num" aria-hidden="true">3</span>
-            <span><strong>Get paid</strong> — everyone receives their share in one transaction.</span>
-          </li>
-        </ol>
-        <ul class="trust-strip" aria-label="How CrewPay settles">
-          <li>Atomic split — all shares land together, or none do</li>
-          <li>Stellar testnet · fake money, real behaviour</li>
-          <li>Contract
-            <a href="https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS" target="_blank" rel="noopener">CDV33G…YKOS</a>
-          </li>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Collaborative payments on Stellar · Testnet</p>
+        <h1>One payment.<br />Your whole crew<br /><span class="grad-text">gets paid.</span></h1>
+        <p class="lede">Create an invoice, define how the money gets split, and let smart contracts handle the payouts automatically.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="#create">Get Started</a>
+          <a class="btn btn-ghost btn-large" href="#how">See How It Works</a>
+        </div>
+        <ul class="hero-points">
+          <li><span class="check" aria-hidden="true">✓</span> Every share lands in one transaction</li>
+          <li><span class="check" aria-hidden="true">✓</span> Split visible before anyone pays</li>
+          <li><span class="check" aria-hidden="true">✓</span> Public receipt for the whole crew</li>
         </ul>
       </div>
 
-      <form id="create-form" class="card create-card" novalidate>
-        <div class="card-head">
-          <h2>Create an invoice</h2>
-          <p class="card-sub">Set the total, add your crew, share one link.</p>
+      <div class="dash-card" role="img" aria-label="Illustrative demo: a 1,000 dollar payment distributed 70 percent to the project lead, 20 percent to the designer and 10 percent to the developer">
+        <div class="dash-head">
+          <span class="dash-title">Payment distribution</span>
+          <span class="demo-pill">Illustrative demo data</span>
         </div>
-        <label class="field">
-          <span class="field-label">What is it for?</span>
-          <input id="title" type="text" placeholder="e.g. Website relaunch" maxlength="80" required />
-        </label>
-        <label class="field">
-          <span class="field-label">Total amount</span>
-          <span class="amount-wrap">
-            <input id="amount" type="number" min="0" step="0.01" placeholder="100" inputmode="decimal" required />
-            <span class="amount-unit" aria-hidden="true">USDC</span>
+        <div class="dash-incoming">
+          <div>
+            <p class="dash-label">Incoming payment</p>
+            <p class="dash-amount">$1,000<span class="dash-unit"> USDC</span></p>
+          </div>
+          <span class="status-pill status-success"><span class="pulse-dot" aria-hidden="true"></span> Distributed</span>
+        </div>
+        <div class="dash-flow" aria-hidden="true"><span class="flow-line"></span><span class="flow-node"></span></div>
+        <ul class="dash-rows">
+          <li class="dash-row">
+            <span class="avatar avatar-blue" aria-hidden="true">PL</span>
+            <span class="dash-person"><strong>Project Lead</strong><span class="dash-bar"><span class="dash-fill fill-70"></span></span></span>
+            <span class="dash-share"><strong>$700</strong><span>70%</span></span>
+          </li>
+          <li class="dash-row">
+            <span class="avatar avatar-cyan" aria-hidden="true">DE</span>
+            <span class="dash-person"><strong>Designer</strong><span class="dash-bar"><span class="dash-fill fill-20"></span></span></span>
+            <span class="dash-share"><strong>$200</strong><span>20%</span></span>
+          </li>
+          <li class="dash-row">
+            <span class="avatar avatar-violet" aria-hidden="true">DV</span>
+            <span class="dash-person"><strong>Developer</strong><span class="dash-bar"><span class="dash-fill fill-10"></span></span></span>
+            <span class="dash-share"><strong>$100</strong><span>10%</span></span>
+          </li>
+        </ul>
+        <p class="dash-foot"><span class="success-check" aria-hidden="true">✓</span> Split complete — all three payouts sent together</p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <p class="eyebrow eyebrow-center">How it works</p>
+      <h2 id="how-title" class="section-title">From invoice to everyone paid,<br />in three steps</h2>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h6M9 17h4"/></svg>
           </span>
-        </label>
-
-        <div class="recipients-head">
-          <span>Who gets paid?</span>
-          <button type="button" id="add-recipient" class="btn btn-quiet btn-small">+ Add person</button>
-        </div>
-        <div id="recipients" class="recipients"></div>
-        <p id="split-summary" class="summary" aria-live="polite"></p>
-        <p id="form-error" class="error" role="alert"></p>
-        <button type="submit" id="create-button" class="primary">Create payment link</button>
-        <p class="hint" id="create-hint">With a wallet connected and real Stellar addresses (G…), the invoice is created on testnet. With demo IDs like <code>demo-ada</code>, it stays in clearly labelled demo mode in this browser.</p>
-      </form>
+          <p class="step-num">Step 1</p>
+          <h3>Create an invoice</h3>
+          <p>Set the payment amount and add your collaborators.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="2"/></svg>
+          </span>
+          <p class="step-num">Step 2</p>
+          <h3>Define the split</h3>
+          <p>Assign percentage shares to everyone involved — they always total 100%.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M8.6 10.6 15.8 6.2M9 12h6.8M8.6 13.4l7.2 4.4"/></svg>
+          </span>
+          <p class="step-num">Step 3</p>
+          <h3>Get paid automatically</h3>
+          <p>Once payment is received, the smart contract distributes the funds according to the agreed percentages.</p>
+        </article>
+      </div>
     </section>
 
-    <section id="payment-panel" class="card payment" hidden>
-      <div class="payment-head">
-        <div>
-          <p class="eyebrow">Payment link</p>
-          <h2 id="payment-title"></h2>
-        </div>
-        <p class="payment-amount" id="payment-amount"></p>
+    <!-- Features -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <p class="eyebrow eyebrow-center">Features</p>
+      <h2 id="features-title" class="section-title">Built for how crews<br />actually get paid</h2>
+      <div class="bento">
+        <article class="bento-card bento-wide">
+          <h3>Automatic payment distribution</h3>
+          <p>One incoming payment is divided and sent to every collaborator in a single transaction — nobody has to forward anyone else's share.</p>
+          <div class="mini-split" aria-hidden="true">
+            <span class="mini-seg seg-a"></span><span class="mini-seg seg-b"></span><span class="mini-seg seg-c"></span>
+          </div>
+          <p class="mini-caption" aria-hidden="true"><span>70%</span><span>20%</span><span>10%</span></p>
+        </article>
+        <article class="bento-card">
+          <h3>Custom percentage allocation</h3>
+          <p>Set any shares you agree on. CrewPay checks they total exactly 100% before the invoice is created.</p>
+          <p class="mini-chips" aria-hidden="true"><span>60%</span><span>25%</span><span>15%</span></p>
+        </article>
+        <article class="bento-card">
+          <h3>Transparent transactions</h3>
+          <p>Everyone sees the split before payment, and every payout leaves a public, verifiable receipt.</p>
+          <p class="mini-receipt" aria-hidden="true"><span>Receipt</span><span class="mini-ok">✓ Verified on-chain</span></p>
+        </article>
+        <article class="bento-card">
+          <h3>Smart contract-powered payouts</h3>
+          <p>A Soroban contract holds the rules, not a person. If a share can't be paid, the whole payment doesn't go through.</p>
+          <p class="mini-code" aria-hidden="true">pay_invoice() → all shares, atomically</p>
+        </article>
+        <article class="bento-card">
+          <h3>Stellar blockchain integration</h3>
+          <p>Invoices and payouts run on Stellar, settling in USDC directly to each collaborator's wallet.</p>
+          <p class="mini-chips" aria-hidden="true"><span>Stellar</span><span>USDC</span><span>Soroban</span></p>
+        </article>
+        <article class="bento-card bento-wide">
+          <h3>Simplified collaborative payments</h3>
+          <p>One shareable link replaces the spreadsheet, the group-chat maths and the “I'll transfer yours later”. Send the link, get paid, done.</p>
+          <p class="mini-link" aria-hidden="true"><span class="mini-link-icon">↗</span> Payment link · split included <span class="mini-ok">Copy</span></p>
+        </article>
       </div>
-      <ul id="payment-splits" class="split-list"></ul>
-      <label class="field share-label">
-        <span class="field-label">Share this link</span>
-        <span class="share-row">
-          <input id="share-link" type="text" readonly />
-          <button type="button" id="copy-link" class="btn btn-quiet">Copy</button>
-        </span>
-      </label>
-      <button type="button" id="pay-button" class="primary"></button>
-      <p id="payment-note" class="hint" aria-live="polite"></p>
-      <p id="payment-receipt" class="hint receipt"></p>
     </section>
 
-    <section class="dashboard">
-      <div class="dashboard-head">
-        <h2>Your invoices</h2>
-        <p class="card-sub">Saved in this browser. Demo invoices are simulated and labelled.</p>
+    <!-- Product -->
+    <section class="section product" id="create" aria-labelledby="create-title">
+      <p class="eyebrow eyebrow-center">Try CrewPay</p>
+      <h2 id="create-title" class="section-title">Create your first<br />split invoice</h2>
+      <p class="section-sub">This is the real product, running on Stellar testnet. Demo IDs run a clearly labelled simulation; connect a wallet and use real Stellar addresses to create an on-chain invoice.</p>
+
+      <div class="product-grid">
+        <form id="create-form" class="card create-card" novalidate>
+          <div class="card-head">
+            <span class="card-head-label">New invoice</span>
+            <span class="status-pill status-neutral">Testnet / demo</span>
+          </div>
+          <label class="field">
+            <span class="field-label">What is it for?</span>
+            <input id="title" type="text" placeholder="e.g. Website relaunch" maxlength="80" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Total amount</span>
+            <span class="amount-wrap">
+              <input id="amount" type="number" min="0" step="0.01" placeholder="100" inputmode="decimal" required />
+              <span class="amount-unit" aria-hidden="true">USDC</span>
+            </span>
+          </label>
+
+          <div class="recipients-head">
+            <span>Who gets paid?</span>
+            <button type="button" id="add-recipient" class="btn btn-ghost btn-small">+ Add person</button>
+          </div>
+          <div id="recipients" class="recipients"></div>
+          <p id="split-summary" class="summary" aria-live="polite"></p>
+          <p id="form-error" class="error" role="alert"></p>
+          <button type="submit" id="create-button" class="primary">Create payment link</button>
+          <p class="hint" id="create-hint">Connect a wallet and use Stellar addresses (G…) to create the invoice on testnet. Demo IDs such as <code>demo-ada</code> run a labelled simulation in this browser.</p>
+        </form>
+
+        <div class="product-side">
+          <section id="payment-panel" class="card payment" hidden aria-labelledby="payment-title">
+            <div class="card-head">
+              <span class="card-head-label">Payment link</span>
+              <span class="status-pill status-neutral">Share / pay</span>
+            </div>
+            <div class="payment-head">
+              <h3 id="payment-title"></h3>
+              <p class="payment-amount" id="payment-amount"></p>
+            </div>
+            <ul id="payment-splits" class="split-list"></ul>
+            <label class="field share-label">
+              <span class="field-label">Share this link</span>
+              <span class="share-row">
+                <input id="share-link" type="text" readonly />
+                <button type="button" id="copy-link" class="btn btn-ghost">Copy</button>
+              </span>
+            </label>
+            <button type="button" id="pay-button" class="primary"></button>
+            <p id="payment-note" class="hint" aria-live="polite"></p>
+            <p id="payment-receipt" class="hint receipt"></p>
+          </section>
+
+          <section class="dashboard" id="invoices" aria-labelledby="invoices-title">
+            <div class="dashboard-head">
+              <h3 id="invoices-title">Your invoices</h3>
+              <p class="card-sub">Saved in this browser. Demo invoices are simulated and labelled.</p>
+            </div>
+            <div id="invoice-list" class="invoice-grid"></div>
+          </section>
+        </div>
       </div>
-      <div id="invoice-list" class="invoice-grid"></div>
+    </section>
+
+    <!-- Why CrewPay / About -->
+    <section class="section why" id="about" aria-labelledby="why-title">
+      <div class="why-copy">
+        <p class="eyebrow">Why CrewPay</p>
+        <h2 id="why-title" class="section-title section-title-left">Stop chasing payments.<br />Start collaborating.</h2>
+        <p class="why-lede">When a team, a group of freelancers or a few project collaborators get paid together, usually one person collects the money and everyone else waits — and trusts. CrewPay removes that bottleneck: the split is agreed up front, visible to everyone, and executed by a smart contract the moment the client pays.</p>
+      </div>
+      <ul class="why-list">
+        <li>
+          <strong>No middleman</strong>
+          <span>Funds go from payer to each collaborator directly. Nobody holds anybody's money.</span>
+        </li>
+        <li>
+          <strong>No awkward follow-ups</strong>
+          <span>Shares are fixed in the invoice itself, so there's nothing to renegotiate after the work is done.</span>
+        </li>
+        <li>
+          <strong>Proof for everyone</strong>
+          <span>Each payment produces a public receipt the whole crew can check, any time.</span>
+        </li>
+        <li>
+          <strong>One link, any crew</strong>
+          <span>Freelance teams, agencies, creators and side projects — if you split income, CrewPay fits.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Stellar -->
+    <section class="section" aria-labelledby="stellar-title">
+      <div class="stellar-card">
+        <div class="stellar-copy">
+          <p class="eyebrow">Powered by Stellar</p>
+          <h2 id="stellar-title" class="section-title section-title-left">Transparent, on-chain<br />payment distribution</h2>
+          <p>CrewPay's invoices live in a Soroban smart contract on the Stellar network. The contract records each invoice and its split, and when payment arrives it transfers every share directly to the right wallet — all in one transaction that anyone can verify.</p>
+          <p class="contract-line">
+            <span class="contract-label">Contract (testnet)</span>
+            <a class="contract-id" href="https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS" target="_blank" rel="noopener">CDV33GDJ…JYKOS ↗</a>
+          </p>
+        </div>
+        <div class="stellar-visual" aria-hidden="true">
+          <svg viewBox="0 0 220 220" fill="none">
+            <circle cx="110" cy="110" r="88" stroke="rgba(96,165,250,.25)" stroke-width="1.5" stroke-dasharray="4 6"/>
+            <circle cx="110" cy="110" r="58" stroke="rgba(96,165,250,.35)" stroke-width="1.5"/>
+            <circle cx="110" cy="110" r="30" fill="rgba(47,123,255,.18)" stroke="#2f7bff" stroke-width="1.5"/>
+            <circle cx="110" cy="110" r="7" fill="#4da3ff"/>
+            <circle cx="110" cy="22" r="6" fill="#38bdf8"/>
+            <circle cx="168" cy="110" r="5" fill="#60a5fa"/>
+            <circle cx="66" cy="166" r="5" fill="#818cf8"/>
+            <path d="M110 103V28M116 114l47-2M104 116l-34 46" stroke="rgba(125,211,252,.55)" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section final-cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Your crew deserves<br />seamless payments.</h2>
+      <p>Make collaborative payments simpler with CrewPay.</p>
+      <a class="btn btn-primary btn-large" href="#create">Start with CrewPay</a>
     </section>
   </main>
 
-  <footer>
-    <p><strong>CrewPay</strong> · A Stellar Hacks: Full Orbit hackathon project.</p>
-    <p>Testnet only — never send real funds to a demo invoice.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="#top" aria-label="CrewPay home">
+          <svg class="logo-mark" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#2f7bff"/>
+            <circle cx="12" cy="18" r="3" fill="#fff"/>
+            <circle cx="25" cy="10" r="2.4" fill="#fff"/>
+            <circle cx="25" cy="18" r="2.4" fill="#fff" opacity="0.8"/>
+            <circle cx="25" cy="26" r="2.4" fill="#fff" opacity="0.6"/>
+            <path d="M14.6 16.4 22.6 11.4M15 18h7.6M14.6 19.6l8 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="logo-word">CrewPay</span>
+        </a>
+        <p>Invoice links that split one payment between collaborators, automatically — powered by Stellar smart contracts.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#about">About</a>
+        <a href="#create">Create an invoice</a>
+      </nav>
+      <div class="footer-links">
+        <a href="https://github.com/Kelly101-cyber/crewpay" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS" target="_blank" rel="noopener">Stellar contract ↗</a>
+        <span>Built on Stellar</span>
+      </div>
+    </div>
+    <div class="footer-base">
+      <p>© 2026 CrewPay</p>
+      <p>CrewPay currently runs on the Stellar testnet. Testnet funds have no real-world value — please don't send real funds to demo invoices.</p>
+    </div>
   </footer>
 
   <template id="recipient-template">
