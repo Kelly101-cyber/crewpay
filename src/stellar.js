@@ -20,6 +20,13 @@ import {
   STELLAR_SDK_URL,
   FREIGHTER_API_URL,
 } from "./config.js";
+import {
+  connectPhoneWallet,
+  restorePhoneWallet,
+  signXdrWithPhoneWallet,
+} from "./walletconnect.js";
+
+export { varialPairingLink } from "./walletconnect.js";
 
 let libsPromise = null;
 
@@ -27,12 +34,15 @@ function loadLibs() {
   if (!libsPromise) {
     libsPromise = Promise.all([
       import(STELLAR_SDK_URL),
-      import(FREIGHTER_API_URL),
+      // Extension API is optional: phone-wallet users don't need it.
+      import(FREIGHTER_API_URL).catch(() => null),
     ]).then(([sdk, freighterModule]) => ({
       sdk,
       // The CDN bundle exposes the API as the default export; the npm
       // package also has named exports. Support both shapes.
-      freighter: freighterModule.default ?? freighterModule,
+      freighter: freighterModule
+        ? (freighterModule.default ?? freighterModule)
+        : null,
     })).catch((err) => {
       libsPromise = null; // allow retry after a transient CDN failure
       throw new Error(
@@ -82,11 +92,29 @@ export function friendlyError(err) {
 }
 
 /**
- * Connect Freighter and confirm it is on testnet.
- * Returns { address, networkPassphrase } or throws a plain-English Error.
+ * Connect a wallet on testnet. kind "extension" = Freighter/Varial
+ * browser extension (desktop); kind "phone" = Varial mobile app over
+ * WalletConnect, with onPairingUri(uri) for the same-phone deep link /
+ * copy-code UI. Returns { address, kind }.
  */
-export async function connectWallet() {
+export async function connectWallet(kind = "extension", onPairingUri) {
+  if (kind === "phone") return connectPhoneWallet(onPairingUri);
+  return connectExtensionWallet();
+}
+
+/** Restore a persisted phone-wallet session, if any. */
+export async function restoreWallet() {
+  return restorePhoneWallet();
+}
+
+async function connectExtensionWallet() {
   const { freighter } = await loadLibs();
+  if (!freighter) {
+    throw new Error(
+      "Couldn't load the Freighter extension library. Check your " +
+      "internet connection, or use Connect phone wallet instead.",
+    );
+  }
 
   const connected = await freighter.isConnected().catch(() => ({ isConnected: false }));
   if (!connected.isConnected) {
@@ -114,7 +142,7 @@ export async function connectWallet() {
     );
   }
 
-  return { address: access.address, networkPassphrase: network.networkPassphrase };
+  return { address: access.address, kind: "extension" };
 }
 
 async function assertStillOnTestnet(freighter) {
@@ -158,7 +186,7 @@ export async function checkUsdcReadiness({ payer, recipients, amountUnits }) {
   const payerBalances = await accountBalances(payer);
   if (payerBalances === null) {
     throw new Error(
-      "Your Freighter account doesn't exist on testnet yet. Fund it with " +
+      "Your wallet account doesn't exist on testnet yet. Fund it with " +
       "testnet XLM first, then add a USDC trustline and get testnet USDC.",
     );
   }
@@ -166,7 +194,7 @@ export async function checkUsdcReadiness({ payer, recipients, amountUnits }) {
   if (payerUsdc === null) {
     throw new Error(
       "Your wallet doesn't have a testnet USDC trustline yet. Add USDC " +
-      `(issuer ${USDC_ISSUER.slice(0, 6)}…) in Freighter, get some testnet ` +
+      `(issuer ${USDC_ISSUER.slice(0, 6)}…) in your wallet, get some testnet ` +
       "USDC from Circle's faucet, then try paying again.",
     );
   }
@@ -199,9 +227,10 @@ export async function checkUsdcReadiness({ payer, recipients, amountUnits }) {
  * `buildArgs(sdk)` returns the ScVal argument array.
  * Resolves to { txHash, returnValue } once the tx succeeds on testnet.
  */
-async function invokeContract({ source, method, buildArgs }) {
+async function invokeContract({ wallet, method, buildArgs }) {
+  const source = wallet.address;
   const { sdk, freighter } = await loadLibs();
-  await assertStillOnTestnet(freighter);
+  if (wallet.kind !== "phone") await assertStillOnTestnet(freighter);
 
   const server = new sdk.rpc.Server(RPC_URL);
   const contract = new sdk.Contract(CREWPAY_CONTRACT_ID);
@@ -229,16 +258,24 @@ async function invokeContract({ source, method, buildArgs }) {
     throw new Error(friendlyError(err));
   }
 
-  const signed = await freighter.signTransaction(prepared.toXDR(), {
-    networkPassphrase: NETWORK_PASSPHRASE,
-    address: source,
-  });
-  if (signed.error || !signed.signedTxXdr) {
-    throw new Error(friendlyError(signed.error?.message ?? "Signing was cancelled."));
+  let signedXdr;
+  if (wallet.kind === "phone") {
+    // Varial mobile signs over WalletConnect; CrewPay submits, exactly
+    // like the extension path.
+    signedXdr = await signXdrWithPhoneWallet(prepared.toXDR(), source);
+  } else {
+    const signed = await freighter.signTransaction(prepared.toXDR(), {
+      networkPassphrase: NETWORK_PASSPHRASE,
+      address: source,
+    });
+    if (signed.error || !signed.signedTxXdr) {
+      throw new Error(friendlyError(signed.error?.message ?? "Signing was cancelled."));
+    }
+    signedXdr = signed.signedTxXdr;
   }
 
   const signedTx = sdk.TransactionBuilder.fromXDR(
-    signed.signedTxXdr,
+    signedXdr,
     NETWORK_PASSPHRASE,
   );
 
@@ -301,9 +338,10 @@ function recipientScVal(sdk, recipient) {
 }
 
 /** Create an invoice on-chain. Returns { invoiceId, txHash }. */
-export async function createInvoiceOnChain({ creator, title, amountUnits, recipients }) {
+export async function createInvoiceOnChain({ wallet, title, amountUnits, recipients }) {
+  const creator = wallet.address;
   const { txHash, returnValue } = await invokeContract({
-    source: creator,
+    wallet,
     method: "create_invoice",
     buildArgs: (sdk) => [
       new sdk.Address(creator).toScVal(),
@@ -323,10 +361,11 @@ export async function createInvoiceOnChain({ creator, title, amountUnits, recipi
 }
 
 /** Pay an on-chain invoice. Returns { txHash }. */
-export async function payInvoiceOnChain({ payer, invoiceId, recipients, amountUnits }) {
+export async function payInvoiceOnChain({ wallet, invoiceId, recipients, amountUnits }) {
+  const payer = wallet.address;
   await checkUsdcReadiness({ payer, recipients, amountUnits });
   const { txHash } = await invokeContract({
-    source: payer,
+    wallet,
     method: "pay_invoice",
     buildArgs: (sdk) => [
       new sdk.Address(payer).toScVal(),

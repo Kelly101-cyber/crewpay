@@ -7,6 +7,8 @@ import {
 } from "./src/split.js";
 import {
   connectWallet,
+  restoreWallet,
+  varialPairingLink,
   createInvoiceOnChain,
   payInvoiceOnChain,
 } from "./src/stellar.js";
@@ -35,7 +37,7 @@ const seedInvoices = [
 
 let invoices = loadInvoices();
 let currentInvoice = null;
-let wallet = null; // { address, networkPassphrase } once Freighter connects
+let wallet = null; // { address, kind: "extension" | "phone" } once connected
 
 function loadInvoices() {
   try {
@@ -109,25 +111,53 @@ function setWalletStatus(text, isError = false) {
   status.classList.toggle("error", isError);
 }
 
-async function handleConnect() {
-  const button = $("#connect-wallet");
+function walletLabel() {
+  return wallet?.kind === "phone" ? "Varial app" : "Freighter";
+}
+
+function showConnected() {
+  $("#connect-wallet").textContent = wallet.kind === "extension"
+    ? `Connected: ${shortAddress(wallet.address)}` : "Connect Freighter";
+  $("#connect-phone").textContent = wallet.kind === "phone"
+    ? `Connected: ${shortAddress(wallet.address)}` : "Connect phone wallet";
+  $("#pairing-panel").hidden = true;
+  setWalletStatus(`${walletLabel()} connected on Stellar Testnet (fake money).`);
+  if (currentInvoice) showPayment(currentInvoice);
+}
+
+async function handleConnect(kind = "extension") {
+  const button = kind === "phone" ? $("#connect-phone") : $("#connect-wallet");
   button.disabled = true;
-  setWalletStatus("Connecting… approve in Freighter if it pops up.");
+  setWalletStatus(kind === "phone"
+    ? "Connecting… approve in the Varial app."
+    : "Connecting… approve in Freighter if it pops up.");
   try {
-    wallet = await connectWallet();
-    button.textContent = `Connected: ${shortAddress(wallet.address)}`;
-    setWalletStatus("Freighter connected on Stellar Testnet (fake money).");
-    if (currentInvoice) showPayment(currentInvoice);
+    wallet = await connectWallet(kind, (uri) => {
+      // Same-phone pairing: deep link into Varial, with copy fallback.
+      $("#pairing-open").href = varialPairingLink(uri);
+      $("#pairing-copy").onclick = async () => {
+        try { await navigator.clipboard.writeText(uri); } catch { /* manual copy */ }
+        $("#pairing-copy").textContent = "Copied ✓";
+      };
+      $("#pairing-panel").hidden = false;
+    });
+    showConnected();
   } catch (err) {
     wallet = null;
-    button.textContent = "Connect Freighter";
+    $("#pairing-panel").hidden = true;
     setWalletStatus(err.message, true);
   } finally {
     button.disabled = false;
   }
 }
 
-$("#connect-wallet").addEventListener("click", handleConnect);
+$("#connect-wallet").addEventListener("click", () => handleConnect("extension"));
+$("#connect-phone").addEventListener("click", () => handleConnect("phone"));
+
+// Phone-wallet sessions persist; restore one silently on load.
+restoreWallet().then((restored) => {
+  if (restored && !wallet) { wallet = restored; showConnected(); }
+}).catch(() => {});
 
 // --- Recipient rows in the create form.
 
@@ -268,19 +298,19 @@ function showPayment(invoice, { scroll = false } = {}) {
   } else if (mode === "testnet") {
     payButton.textContent = wallet
       ? `Pay ${invoice.amount} USDC on testnet and split it`
-      : "Connect Freighter to pay on testnet";
+      : "Connect a wallet to pay on testnet";
     payButton.disabled = false;
     note.textContent =
       `Real Stellar testnet invoice #${invoice.onChainId}. The payer needs ` +
       "testnet USDC (plus a little testnet XLM for fees), and every " +
-      "recipient needs a USDC trustline. Signing happens in Freighter — " +
+      "recipient needs a USDC trustline. Signing happens in your wallet — " +
       "CrewPay never sees your seed phrase.";
   } else {
-    payButton.textContent = "Not payable — recreate with Freighter connected";
+    payButton.textContent = "Not payable — recreate with a wallet connected";
     payButton.disabled = true;
     note.textContent =
       "This invoice was saved locally before wallet wiring, so it doesn't " +
-      "exist on-chain. Recreate it with Freighter connected and real " +
+      "exist on-chain. Recreate it with a wallet connected and real " +
       "Stellar addresses to make it payable.";
   }
   if (scroll) panel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -334,15 +364,15 @@ $("#create-form").addEventListener("submit", async (event) => {
     if (!isDemo) {
       if (!wallet) {
         throw new Error(
-          "Connect Freighter first (top of the page) to create a real " +
+          "Connect a wallet first (top of the page) to create a real " +
           "testnet invoice — or use demo IDs like demo-ada to try demo mode.",
         );
       }
       createButton.disabled = true;
-      createButton.textContent = "Creating on testnet… approve in Freighter";
+      createButton.textContent = `Creating on testnet… approve in ${walletLabel()}`;
       try {
         const { invoiceId, txHash } = await createInvoiceOnChain({
-          creator: wallet.address,
+          wallet,
           title,
           amountUnits,
           recipients,
@@ -398,11 +428,11 @@ $("#pay-button").addEventListener("click", async () => {
   }
 
   payButton.disabled = true;
-  payButton.textContent = "Paying on testnet… approve in Freighter";
-  note.textContent = "Checking balances and trustlines, then asking Freighter to sign.";
+  payButton.textContent = `Paying on testnet… approve in ${walletLabel()}`;
+  note.textContent = `Checking balances and trustlines, then asking ${walletLabel()} to sign.`;
   try {
     const { txHash } = await payInvoiceOnChain({
-      payer: wallet.address,
+      wallet,
       invoiceId: invoice.onChainId,
       recipients: invoice.recipients,
       amountUnits: parseAmountToUnits(invoice.amount),

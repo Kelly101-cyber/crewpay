@@ -35,6 +35,17 @@ export const STELLAR_SDK_URL =
 export const FREIGHTER_API_URL =
   "https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/+esm";
 
+// Phone-wallet path: Varial mobile signs over WalletConnect v2
+// (stellar:testnet, stellar_signXDR). WalletConnect requires a Reown
+// project ID: sign up free at https://cloud.reown.com, create a project
+// named CrewPay, allowlist the site's domain, and paste the project ID
+// below. A project ID is a public client identifier, not a secret.
+// Until it is set, "Connect phone wallet" explains that it isn't
+// switched on yet; the desktop extension path is unaffected.
+export const WALLETCONNECT_PROJECT_ID = "";
+export const WALLETCONNECT_SIGN_CLIENT_URL =
+  "https://cdn.jsdelivr.net/npm/@walletconnect/sign-client@2.26.1/+esm";
+
 export function txExplorerUrl(txHash) {
   return `https://stellar.expert/explorer/testnet/tx/${txHash}`;
 }

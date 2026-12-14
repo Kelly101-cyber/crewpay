@@ -13,7 +13,16 @@
     <div class="wallet-area">
       <span class="badge">Stellar testnet · fake money only</span>
       <button type="button" id="connect-wallet" class="ghost">Connect Freighter</button>
+      <button type="button" id="connect-phone" class="ghost">Connect phone wallet</button>
       <span id="wallet-status" class="wallet-status" aria-live="polite"></span>
+      <div id="pairing-panel" class="pairing-panel" hidden>
+        <p>Approve the connection in the <strong>Varial</strong> app (set to <strong>Test Net</strong> first):</p>
+        <p>
+          <a id="pairing-open" class="ghost pairing-open" href="#">Open in Varial</a>
+          <button type="button" id="pairing-copy" class="ghost">Copy pairing code</button>
+        </p>
+        <p class="hint">If “Open in Varial” doesn't work, copy the pairing code, open Varial, tap the QR scanner icon (top right), and paste it there.</p>
+      </div>
     </div>
   </header>
 

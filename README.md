@@ -32,8 +32,15 @@ Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
   the share link; paying calls `pay_invoice`, signed in Freighter, and
   shows the real transaction hash with a Stellar Expert link. Demo
   invoices (`demo-…` addresses) stay simulated and are labelled DEMO.
-  ⚠️ Not yet tested end-to-end with a real Freighter wallet — that needs a
-  human with the extension installed (see "Test with Freighter" below).
+  ⚠️ Not yet tested end-to-end with a real wallet (see below).
+- ✅ Phone-wallet signing (implemented, awaiting a real phone test):
+  **Connect phone wallet** pairs with the Varial mobile app over
+  WalletConnect v2 (`stellar:testnet`, `stellar_signXDR`), with an
+  "Open in Varial" deep link and copy-the-pairing-code fallback for
+  same-phone use; sessions persist across visits. Needs a free Reown
+  project ID in `src/config.js` (`WALLETCONNECT_PROJECT_ID`) before it
+  switches on, and the site hosted publicly (e.g. GitHub Pages) so a
+  phone can open it. Desktop judges keep the extension path.
 - ✅ Split logic (`src/split.js`) with unit tests, using integer units
   (7 decimals) to avoid floating-point errors. The contract uses the same
   rounding rule, so the UI preview matches on-chain payouts.
@@ -45,9 +52,9 @@ Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
   Verified by invoking `invoice_count`, which returned `0`.
   See [DEPLOYMENT.md](DEPLOYMENT.md) for details and invocation commands.
 - ✅ Public repo: <https://github.com/Kelly101-cyber/crewpay>
-- ⏳ Next: end-to-end Freighter test by a human (wallet flow is
-  implemented and awaiting a real-wallet test), record the demo video,
-  and submit by 28 December 2026.
+- ⏳ Next: set the WalletConnect project ID + enable GitHub Pages,
+  end-to-end wallet test by a human (extension and/or phone), record
+  the demo video, and submit by 28 December 2026.
 
 ## Docs
 
@@ -109,7 +116,8 @@ stellar contract build     # builds the .wasm for deployment
 ```
 index.html / styles.css / app.js   Web UI (vanilla JS, no build step)
 src/config.js                      Network/contract/USDC constants (sourced)
-src/stellar.js                     Freighter connect + contract invocation
+src/stellar.js                     Wallet connect + contract invocation
+src/walletconnect.js               Varial mobile (WalletConnect) signing
 src/split.js                       Split/amount logic shared by UI + tests
 test/split.test.js                 Unit tests for the split logic
 contracts/crewpay/src/lib.rs       Soroban contract
@@ -126,8 +134,10 @@ SUBMISSION.md                      Draft hackathon submission text
 - Demo invoices (`demo-…` addresses) are simulated in the browser and
   labelled DEMO; only invoices created with Freighter connected and real
   addresses exist on-chain.
-- The Freighter flow is implemented against the official SDK/API docs but
-  has not yet been exercised with a real wallet extension.
+- The wallet flows (extension + WalletConnect phone) are implemented
+  against the official SDK/API docs but have not yet been exercised
+  with a real wallet; the phone path also needs its WalletConnect
+  project ID configured before it can connect.
 - No accounts, fiat on/off-ramp, recurring invoices, or notifications.
 - The payer and every recipient need a trustline for testnet USDC; the app
   checks this before paying and explains what's missing in plain English.

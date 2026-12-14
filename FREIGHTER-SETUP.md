@@ -10,9 +10,40 @@ checks.
 > wallet, same accounts. CrewPay's button still says "Connect Freighter"
 > because it uses the Freighter API, which keeps working.
 
+## Phone-only path (Android, no laptop)
+
+You don't need a computer. Install **Varial Wallet** from Google Play
+(publisher: Stellar Development Foundation), create your wallet, and
+switch it to **Test Net** — the safety rules above apply exactly the
+same (write the seed phrase on paper, never share it).
+
+CrewPay signs from your phone over **WalletConnect**, the standard way
+mobile wallets talk to websites:
+
+1. Open the CrewPay site in your phone browser (it must be hosted
+   publicly, e.g. GitHub Pages — `localhost` links won't open on a phone).
+2. Tap **Connect phone wallet**, then **Open in Varial**. If that
+   doesn't jump into the app, tap **Copy pairing code**, open Varial,
+   tap the QR-scanner icon (top right), and paste the code.
+3. Approve the connection in Varial. Check it says **Test Net** and the
+   account you expect.
+4. Fund the account and add the USDC trustline (Steps 4–6 below work
+   from the phone browser too), and prepare recipient accounts
+   (Step 7) — in the app you can add extra accounts the same way.
+5. Create/pay the invoice on the CrewPay site; when it asks you to
+   approve, switch to Varial and confirm. Then switch back to the
+   browser to see the receipt.
+
+Notes: the connection is remembered, so you shouldn't have to pair
+again on the same phone/browser. If CrewPay says phone connect "isn't
+switched on yet", the site still needs its free WalletConnect project
+ID configured (a one-time setup by the project owner, in
+`src/config.js`).
+
+
 ## Plain-English definitions
 
-- **Wallet** — a browser extension that holds your Stellar account and
+- **Wallet** — an app or browser extension that holds your Stellar account and
   approves transactions. Think of it as your bank app.
 - **Public address (`G…`)** — your account number. Safe to share; people
   use it to pay you.
