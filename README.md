@@ -44,8 +44,22 @@ Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
   Contract ID: `CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS`
   Verified by invoking `invoice_count`, which returned `0`.
   See [DEPLOYMENT.md](DEPLOYMENT.md) for details and invocation commands.
-- ⏳ Next: end-to-end Freighter test by a human, publish the repo, and
-  record the demo.
+- ✅ Public repo: <https://github.com/Kelly101-cyber/crewpay>
+- ⏳ Next: end-to-end Freighter test by a human (wallet flow is
+  implemented and awaiting a real-wallet test), record the demo video,
+  and submit by 28 December 2026.
+
+## Docs
+
+- [FREIGHTER-SETUP.md](FREIGHTER-SETUP.md) — noob-friendly wallet setup:
+  install Freighter/Varial, switch to Test Net, Friendbot XLM, USDC
+  trustline, Circle faucet, and a first CrewPay test payment.
+- [DEMO.md](DEMO.md) — 2-minute demo video script with exact clicks,
+  spoken lines, a pre-recording checklist, and an honest demo-mode
+  fallback if the wallet or network fails.
+- [SUBMISSION.md](SUBMISSION.md) — draft hackathon submission text.
+- [DEPLOYMENT.md](DEPLOYMENT.md) — testnet deployment record and
+  contract invocation commands.
 
 ## Run the web app
 
@@ -61,6 +75,9 @@ npm test         # split-logic unit tests (node --test)
 ```
 
 ## Test with Freighter (testnet, fake money)
+
+Full step-by-step guide with safety warnings:
+[FREIGHTER-SETUP.md](FREIGHTER-SETUP.md). Short version:
 
 1. Install Freighter (now Varial), create a wallet, and switch it to
    **Test Net** (Settings → Network). Fund the account with testnet XLM.
@@ -98,6 +115,9 @@ test/split.test.js                 Unit tests for the split logic
 contracts/crewpay/src/lib.rs       Soroban contract
 contracts/crewpay/src/test.rs      Contract unit tests
 DEPLOYMENT.md                      Testnet deployment record
+FREIGHTER-SETUP.md                 Wallet setup + first test payment guide
+DEMO.md                            2-minute demo script + fallback path
+SUBMISSION.md                      Draft hackathon submission text
 ```
 
 ## Honest limitations (hackathon scope)
