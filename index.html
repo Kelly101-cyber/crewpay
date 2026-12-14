@@ -9,19 +9,33 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="logo" href="#">Crew<span>Pay</span></a>
-    <div class="wallet-area">
-      <span class="badge">Stellar testnet · fake money only</span>
-      <button type="button" id="connect-wallet" class="ghost">Connect Freighter</button>
-      <button type="button" id="connect-phone" class="ghost">Connect phone wallet</button>
-      <span id="wallet-status" class="wallet-status" aria-live="polite"></span>
-      <div id="pairing-panel" class="pairing-panel" hidden>
-        <p>Approve the connection in the <strong>Varial</strong> app (set to <strong>Test Net</strong> first):</p>
-        <p>
-          <a id="pairing-open" class="ghost pairing-open" href="#">Open in Varial</a>
-          <button type="button" id="pairing-copy" class="ghost">Copy pairing code</button>
-        </p>
-        <p class="hint">If “Open in Varial” doesn't work, copy the pairing code, open Varial, tap the QR scanner icon (top right), and paste it there.</p>
+    <div class="header-inner">
+      <a class="logo" href="#" aria-label="CrewPay home">
+        <svg class="logo-mark" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#0b7a63"/>
+          <circle cx="10" cy="16" r="3" fill="#fff"/>
+          <circle cx="23" cy="9" r="2.4" fill="#fff" opacity="0.95"/>
+          <circle cx="23" cy="16" r="2.4" fill="#fff" opacity="0.7"/>
+          <circle cx="23" cy="23" r="2.4" fill="#fff" opacity="0.45"/>
+          <path d="M12.6 14.6 20.8 10.2M13 16h7.6M12.6 17.4l8.2 4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-word">Crew<span>Pay</span></span>
+      </a>
+      <div class="wallet-area">
+        <span class="badge"><span class="badge-dot" aria-hidden="true"></span>Stellar testnet · fake money only</span>
+        <div class="wallet-buttons">
+          <button type="button" id="connect-phone" class="btn btn-primary-outline">Connect phone wallet</button>
+          <button type="button" id="connect-wallet" class="btn btn-quiet">Connect Freighter</button>
+        </div>
+        <span id="wallet-status" class="wallet-status" aria-live="polite"></span>
+        <div id="pairing-panel" class="pairing-panel" hidden>
+          <p>Approve the connection in the <strong>Varial</strong> app (set to <strong>Test Net</strong> first):</p>
+          <p class="pairing-actions">
+            <a id="pairing-open" class="btn btn-primary-outline pairing-open" href="#">Open in Varial</a>
+            <button type="button" id="pairing-copy" class="btn btn-quiet">Copy pairing code</button>
+          </p>
+          <p class="hint">If “Open in Varial” doesn't work, copy the pairing code, open Varial, tap the QR scanner icon (top right), and paste it there.</p>
+        </div>
       </div>
     </div>
   </header>
@@ -29,39 +43,62 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
+        <p class="eyebrow">Split payments for collaborators</p>
         <h1>One client payment.<br />Your whole crew gets paid.</h1>
-        <p>
+        <p class="lede">
           Create an invoice link, set how the money should be split, and send it to your client.
           They pay once — a Stellar smart contract sends everyone their share automatically,
           with a public receipt. No chasing, no “I’ll transfer yours later”.
         </p>
         <ol class="steps">
-          <li><strong>Create</strong> an invoice and set the split, e.g. 70 / 20 / 10.</li>
-          <li><strong>Share</strong> the payment link with your client.</li>
-          <li><strong>Get paid</strong> — everyone receives their share in one transaction.</li>
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <span><strong>Create</strong> an invoice and set the split, e.g. 70 / 20 / 10.</span>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <span><strong>Share</strong> the payment link with your client.</span>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <span><strong>Get paid</strong> — everyone receives their share in one transaction.</span>
+          </li>
         </ol>
+        <ul class="trust-strip" aria-label="How CrewPay settles">
+          <li>Atomic split — all shares land together, or none do</li>
+          <li>Stellar testnet · fake money, real behaviour</li>
+          <li>Contract
+            <a href="https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS" target="_blank" rel="noopener">CDV33G…YKOS</a>
+          </li>
+        </ul>
       </div>
 
-      <form id="create-form" class="card" novalidate>
-        <h2>Create an invoice</h2>
-        <label>
-          What is it for?
+      <form id="create-form" class="card create-card" novalidate>
+        <div class="card-head">
+          <h2>Create an invoice</h2>
+          <p class="card-sub">Set the total, add your crew, share one link.</p>
+        </div>
+        <label class="field">
+          <span class="field-label">What is it for?</span>
           <input id="title" type="text" placeholder="e.g. Website relaunch" maxlength="80" required />
         </label>
-        <label>
-          Total amount (USDC)
-          <input id="amount" type="number" min="0" step="0.01" placeholder="100" required />
+        <label class="field">
+          <span class="field-label">Total amount</span>
+          <span class="amount-wrap">
+            <input id="amount" type="number" min="0" step="0.01" placeholder="100" inputmode="decimal" required />
+            <span class="amount-unit" aria-hidden="true">USDC</span>
+          </span>
         </label>
 
         <div class="recipients-head">
           <span>Who gets paid?</span>
-          <button type="button" id="add-recipient" class="ghost">+ Add person</button>
+          <button type="button" id="add-recipient" class="btn btn-quiet btn-small">+ Add person</button>
         </div>
-        <div id="recipients"></div>
+        <div id="recipients" class="recipients"></div>
         <p id="split-summary" class="summary" aria-live="polite"></p>
         <p id="form-error" class="error" role="alert"></p>
         <button type="submit" id="create-button" class="primary">Create payment link</button>
-        <p class="hint" id="create-hint">With Freighter connected and real Stellar addresses (G…), the invoice is created on testnet. With demo IDs like <code>demo-ada</code>, it stays in clearly labelled demo mode in this browser.</p>
+        <p class="hint" id="create-hint">With a wallet connected and real Stellar addresses (G…), the invoice is created on testnet. With demo IDs like <code>demo-ada</code>, it stays in clearly labelled demo mode in this browser.</p>
       </form>
     </section>
 
@@ -74,38 +111,42 @@
         <p class="payment-amount" id="payment-amount"></p>
       </div>
       <ul id="payment-splits" class="split-list"></ul>
-      <label class="share-label">
-        Share this link
+      <label class="field share-label">
+        <span class="field-label">Share this link</span>
         <span class="share-row">
           <input id="share-link" type="text" readonly />
-          <button type="button" id="copy-link" class="ghost">Copy</button>
+          <button type="button" id="copy-link" class="btn btn-quiet">Copy</button>
         </span>
       </label>
       <button type="button" id="pay-button" class="primary"></button>
       <p id="payment-note" class="hint" aria-live="polite"></p>
-      <p id="payment-receipt" class="hint"></p>
+      <p id="payment-receipt" class="hint receipt"></p>
     </section>
 
     <section class="dashboard">
-      <h2>Your invoices</h2>
+      <div class="dashboard-head">
+        <h2>Your invoices</h2>
+        <p class="card-sub">Saved in this browser. Demo invoices are simulated and labelled.</p>
+      </div>
       <div id="invoice-list" class="invoice-grid"></div>
     </section>
   </main>
 
   <footer>
-    <p>CrewPay is a Stellar Hacks: Full Orbit hackathon project. Testnet only — never send real funds to a demo invoice.</p>
+    <p><strong>CrewPay</strong> · A Stellar Hacks: Full Orbit hackathon project.</p>
+    <p>Testnet only — never send real funds to a demo invoice.</p>
   </footer>
 
   <template id="recipient-template">
     <fieldset class="recipient">
       <legend class="visually-hidden">Recipient</legend>
       <input class="r-name" type="text" placeholder="Name" maxlength="40" aria-label="Recipient name" />
-      <input class="r-address" type="text" placeholder="Stellar address (G…)" aria-label="Recipient Stellar address" />
       <span class="percent-wrap">
-        <input class="r-percent" type="number" min="0" max="100" step="0.5" aria-label="Recipient percentage" />
-        <span>%</span>
+        <input class="r-percent" type="number" min="0" max="100" step="0.5" inputmode="decimal" aria-label="Recipient percentage" />
+        <span aria-hidden="true">%</span>
       </span>
-      <button type="button" class="remove ghost" aria-label="Remove recipient">×</button>
+      <button type="button" class="remove" aria-label="Remove recipient">×</button>
+      <input class="r-address" type="text" placeholder="Stellar address (G…) or demo ID" aria-label="Recipient Stellar address" autocapitalize="none" autocomplete="off" spellcheck="false" />
     </fieldset>
   </template>
 
