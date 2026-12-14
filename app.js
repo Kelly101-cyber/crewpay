@@ -270,6 +270,41 @@ function receiptHtml(invoice) {
   return `Receipt: <a href="${txExplorerUrl(invoice.txId)}" target="_blank" rel="noopener">view transaction on Stellar Expert</a> (${escapeHtml(invoice.txId.slice(0, 12))}…)`;
 }
 
+
+let lastSuccessKey = null;
+
+/**
+ * Animated success indicator, shown only for a genuinely paid invoice
+ * (status set after on-chain confirmation, or after the labelled demo
+ * simulation). Keyed by invoice + receipt so rerenders don't replay it.
+ */
+function renderPaymentSuccess(invoice, mode) {
+  const box = $("#payment-success");
+  if (invoice.status !== "paid") {
+    box.hidden = true;
+    box.innerHTML = "";
+    lastSuccessKey = null;
+    return;
+  }
+  const key = `${invoice.id}:${invoice.txId ?? ""}`;
+  const animate = key !== lastSuccessKey;
+  lastSuccessKey = key;
+  const isDemo = mode === "demo";
+  box.hidden = false;
+  box.className = `payment-success${isDemo ? " is-demo" : ""}${animate ? "" : " no-anim"}`;
+  box.innerHTML = `
+    <svg class="success-svg" viewBox="0 0 52 52" aria-hidden="true">
+      <circle class="success-ring" cx="26" cy="26" r="23" pathLength="100"/>
+      <path class="success-tick" d="M15 27l7.5 7.5L37 19" pathLength="100"/>
+    </svg>
+    <div>
+      <strong>${isDemo ? "Demo payment simulated" : "Payment successfully distributed."}</strong>
+      <span>${isDemo
+        ? "DEMO — simulated in this browser, not an on-chain transaction. No funds moved."
+        : "Confirmed on Stellar testnet — every share was sent in one transaction."}</span>
+    </div>`;
+}
+
 function showPayment(invoice, { scroll = false } = {}) {
   currentInvoice = invoice;
   const mode = invoiceMode(invoice);
@@ -280,6 +315,8 @@ function showPayment(invoice, { scroll = false } = {}) {
   $("#payment-splits").innerHTML = splitListHtml(invoice);
   $("#share-link").value = shareLink(invoice);
   $("#payment-receipt").innerHTML = receiptHtml(invoice);
+  renderPaymentSuccess(invoice, mode);
+  $("#payment-splits").classList.toggle("just-paid", invoice.status === "paid");
 
   const payButton = $("#pay-button");
   const note = $("#payment-note");

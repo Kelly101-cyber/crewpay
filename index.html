@@ -60,21 +60,25 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Collaborative payments on Stellar · Testnet</p>
-        <h1>One payment.<br />Your whole crew<br /><span class="grad-text">gets paid.</span></h1>
-        <p class="lede">Create an invoice, define how the money gets split, and let smart contracts handle the payouts automatically.</p>
-        <div class="hero-actions">
+        <p class="eyebrow reveal-load" style="--d:0ms"><span class="eyebrow-dot" aria-hidden="true"></span> Collaborative payments on Stellar · Testnet</p>
+        <h1 class="reveal-load" style="--d:110ms">One payment.<br />Your whole crew<br /><span class="grad-text">gets paid.</span></h1>
+        <p class="lede reveal-load" style="--d:230ms">Create an invoice, define how the money gets split, and let smart contracts handle the payouts automatically.</p>
+        <div class="hero-actions reveal-load" style="--d:350ms">
           <a class="btn btn-primary btn-large" href="#create">Get Started</a>
           <a class="btn btn-ghost btn-large" href="#how">See How It Works</a>
         </div>
-        <ul class="hero-points">
+        <ul class="hero-points reveal-load" style="--d:460ms">
           <li><span class="check" aria-hidden="true">✓</span> Every share lands in one transaction</li>
           <li><span class="check" aria-hidden="true">✓</span> Split visible before anyone pays</li>
           <li><span class="check" aria-hidden="true">✓</span> Public receipt for the whole crew</li>
         </ul>
       </div>
 
-      <div class="dash-card" role="img" aria-label="Illustrative demo: a 1,000 dollar payment distributed 70 percent to the project lead, 20 percent to the designer and 10 percent to the developer">
+      <div class="dash-wrap">
+        <span class="float-badge badge-incoming" aria-hidden="true"><span class="badge-dot dot-blue"></span>+$1,000 received</span>
+        <span class="float-badge badge-payout" aria-hidden="true"><span class="badge-dot dot-cyan"></span>Payout sent · $700</span>
+        <span class="float-badge badge-done" aria-hidden="true"><span class="badge-check">✓</span> Split complete</span>
+      <div class="dash-card play" id="dash-card" role="img" aria-label="Illustrative demo: a 1,000 dollar payment distributed 70 percent to the project lead, 20 percent to the designer and 10 percent to the developer">
         <div class="dash-head">
           <span class="dash-title">Payment distribution</span>
           <span class="demo-pill">Illustrative demo data</span>
@@ -82,29 +86,43 @@
         <div class="dash-incoming">
           <div>
             <p class="dash-label">Incoming payment</p>
-            <p class="dash-amount">$1,000<span class="dash-unit"> USDC</span></p>
+            <p class="dash-amount"><span data-count="1000" data-prefix="$" data-delay="150">$1,000</span><span class="dash-unit"> USDC</span></p>
           </div>
           <span class="status-pill status-success"><span class="pulse-dot" aria-hidden="true"></span> Distributed</span>
         </div>
-        <div class="dash-flow" aria-hidden="true"><span class="flow-line"></span><span class="flow-node"></span></div>
+        <svg class="dash-flow-svg" viewBox="0 0 300 58" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="flow-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <path class="flow-path" pathLength="100" d="M150 2 V20 Q150 34 120 40 L44 54"/>
+          <path class="flow-path" pathLength="100" d="M150 2 V54"/>
+          <path class="flow-path" pathLength="100" d="M150 2 V20 Q150 34 180 40 L256 54"/>
+          <circle class="flow-particle" r="3"><animateMotion class="particle-motion" dur="0.85s" begin="indefinite" fill="freeze" path="M150 2 V20 Q150 34 120 40 L44 54"/></circle>
+          <circle class="flow-particle" r="3"><animateMotion class="particle-motion" dur="0.85s" begin="indefinite" fill="freeze" path="M150 2 V54"/></circle>
+          <circle class="flow-particle" r="3"><animateMotion class="particle-motion" dur="0.85s" begin="indefinite" fill="freeze" path="M150 2 V20 Q150 34 180 40 L256 54"/></circle>
+          <circle class="flow-origin" cx="150" cy="3" r="4"/>
+        </svg>
         <ul class="dash-rows">
           <li class="dash-row">
             <span class="avatar avatar-blue" aria-hidden="true">PL</span>
             <span class="dash-person"><strong>Project Lead</strong><span class="dash-bar"><span class="dash-fill fill-70"></span></span></span>
-            <span class="dash-share"><strong>$700</strong><span>70%</span></span>
+            <span class="dash-share"><strong data-count="700" data-prefix="$" data-delay="1050">$700</strong><span data-count="70" data-suffix="%" data-delay="1050">70%</span></span>
           </li>
           <li class="dash-row">
             <span class="avatar avatar-cyan" aria-hidden="true">DE</span>
             <span class="dash-person"><strong>Designer</strong><span class="dash-bar"><span class="dash-fill fill-20"></span></span></span>
-            <span class="dash-share"><strong>$200</strong><span>20%</span></span>
+            <span class="dash-share"><strong data-count="200" data-prefix="$" data-delay="1300">$200</strong><span data-count="20" data-suffix="%" data-delay="1300">20%</span></span>
           </li>
           <li class="dash-row">
             <span class="avatar avatar-violet" aria-hidden="true">DV</span>
             <span class="dash-person"><strong>Developer</strong><span class="dash-bar"><span class="dash-fill fill-10"></span></span></span>
-            <span class="dash-share"><strong>$100</strong><span>10%</span></span>
+            <span class="dash-share"><strong data-count="100" data-prefix="$" data-delay="1550">$100</strong><span data-count="10" data-suffix="%" data-delay="1550">10%</span></span>
           </li>
         </ul>
         <p class="dash-foot"><span class="success-check" aria-hidden="true">✓</span> Split complete — all three payouts sent together</p>
+      </div>
       </div>
     </section>
 
@@ -226,6 +244,7 @@
               <h3 id="payment-title"></h3>
               <p class="payment-amount" id="payment-amount"></p>
             </div>
+            <div id="payment-success" class="payment-success" hidden></div>
             <ul id="payment-splits" class="split-list"></ul>
             <label class="field share-label">
               <span class="field-label">Share this link</span>
@@ -360,5 +379,6 @@
   </template>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="src/animations.js"></script>
 </body>
 </html>
