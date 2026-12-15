@@ -378,7 +378,14 @@
     </fieldset>
   </template>
 
-  <script type="module" src="app.js"></script>
+  <script>
+    // Surface script errors on phones (no console): show them in the wallet status line.
+    window.addEventListener("error", (e) => {
+      const el = document.querySelector("#wallet-status");
+      if (el && !el.textContent) { el.textContent = "Page error: " + (e.message || "script failed to load") + " — please refresh."; el.classList.add("error"); }
+    });
+  </script>
+  <script type="module" src="app.js?v=20251215a"></script>
   <script type="module" src="src/animations.js"></script>
 </body>
 </html>

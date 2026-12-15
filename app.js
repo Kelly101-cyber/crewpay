@@ -46,7 +46,7 @@ function loadInvoices() {
   } catch {
     // Corrupt storage falls through to the seeded demo.
   }
-  return structuredClone(seedInvoices);
+  return JSON.parse(JSON.stringify(seedInvoices));
 }
 
 function saveInvoices() {
