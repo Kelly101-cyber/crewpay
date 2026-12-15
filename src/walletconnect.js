@@ -12,6 +12,7 @@
 
 import {
   WALLETCONNECT_PROJECT_ID,
+  WALLETCONNECT_SIGN_CLIENT_FALLBACK_URL,
   WALLETCONNECT_SIGN_CLIENT_URL,
 } from "./config.js";
 
@@ -31,7 +32,23 @@ export function phoneWalletConfigured() {
   return Boolean(WALLETCONNECT_PROJECT_ID);
 }
 
-async function loadClient() {
+async function importSignClient() {
+  try {
+    return await import(WALLETCONNECT_SIGN_CLIENT_URL);
+  } catch (primaryErr) {
+    try {
+      return await import(WALLETCONNECT_SIGN_CLIENT_FALLBACK_URL);
+    } catch (fallbackErr) {
+      throw new Error(
+        "Couldn't load WalletConnect from either CDN. Check your " +
+        `internet connection and try again. (${primaryErr.message}; ` +
+        `${fallbackErr.message})`,
+      );
+    }
+  }
+}
+
+async function loadClient(onStage) {
   if (!phoneWalletConfigured()) {
     throw new Error(
       "Phone-wallet connect isn't switched on yet: CrewPay needs a free " +
@@ -40,37 +57,48 @@ async function loadClient() {
     );
   }
   if (!clientPromise) {
-    clientPromise = import(WALLETCONNECT_SIGN_CLIENT_URL)
-      .then(async (mod) => {
-        const SignClient = mod.default ?? mod.SignClient;
-        const client = await SignClient.init({
-          projectId: WALLETCONNECT_PROJECT_ID,
-          metadata: {
-            name: "CrewPay",
-            description:
-              "Invoice links that auto-split a Stellar testnet payment " +
-              "between collaborators.",
-            url: location.origin,
-            icons: [],
-          },
-        });
-        client.on("session_delete", ({ topic }) => {
-          if (activeSession?.topic === topic) activeSession = null;
-        });
-        return client;
-      })
-      .catch((err) => {
-        clientPromise = null;
-        throw new Error(
-          "Couldn't load WalletConnect. Check your internet connection " +
+    clientPromise = (async () => {
+      onStage?.("loading");
+      const mod = await importSignClient();
+      const SignClient = mod.default ?? mod.SignClient;
+      onStage?.("relay");
+      const client = await SignClient.init({
+        projectId: WALLETCONNECT_PROJECT_ID,
+        metadata: {
+          name: "CrewPay",
+          description:
+            "Invoice links that auto-split a Stellar testnet payment " +
+            "between collaborators.",
+          url: location.origin,
+          icons: [],
+        },
+      });
+      client.on("session_delete", ({ topic }) => {
+        if (activeSession?.topic === topic) activeSession = null;
+      });
+      return client;
+    })().catch((err) => {
+      clientPromise = null;
+      throw err.message?.startsWith("Couldn't load WalletConnect")
+        ? err
+        : new Error(
+          "Couldn't start WalletConnect. Check your internet connection " +
           `and try again. (${err.message})`,
         );
-      });
+    });
   }
-  return withTimeout(clientPromise, 25000,
-    "WalletConnect is taking too long to load. Check your internet " +
-    "connection, then refresh and try again. If it keeps happening, " +
-    "the site domain may need allowlisting in the Reown project.");
+  const pending = clientPromise;
+  try {
+    return await withTimeout(pending, 20000,
+      "WalletConnect is taking too long to load. Check your internet " +
+      "connection, then refresh and try again. If it keeps happening, " +
+      "the site domain may need allowlisting in the Reown project.");
+  } catch (err) {
+    // Don't keep a hung attempt around: the next tap must retry fresh
+    // instead of waiting on the same stuck promise again.
+    if (clientPromise === pending) clientPromise = null;
+    throw err;
+  }
 }
 
 function sessionAddress(session) {
@@ -106,11 +134,20 @@ export async function restorePhoneWallet() {
  * copy-the-code fallback (same-phone pairing: you can't scan your own
  * screen). Resolves to { address, kind: "phone" } once approved.
  */
-export async function connectPhoneWallet(onPairingUri) {
-  const restored = await restorePhoneWallet();
-  if (restored) return restored;
+export async function connectPhoneWallet(onPairingUri, onStage) {
+  // One load only: check for an existing session on the same client
+  // instead of restoring first (which used to stack a second full
+  // timeout wait before pairing even started).
+  const client = await loadClient(onStage);
+  for (const session of client.session.getAll()) {
+    const address = sessionAddress(session);
+    if (address) {
+      activeSession = { topic: session.topic, address };
+      return { address, kind: "phone" };
+    }
+  }
 
-  const client = await loadClient();
+  onStage?.("pairing");
   const { uri, approval } = await withTimeout(client.connect({
     requiredNamespaces: {
       stellar: {
@@ -119,7 +156,7 @@ export async function connectPhoneWallet(onPairingUri) {
         events: ["accountsChanged", "chainChanged"],
       },
     },
-  }), 25000,
+  }), 20000,
     "Couldn't reach the WalletConnect relay. Check your internet " +
     "connection, then refresh and try again. If it keeps happening, " +
     "the site domain may need allowlisting in the Reown project.");

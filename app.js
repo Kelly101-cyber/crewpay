@@ -147,6 +147,18 @@ async function handleConnect(kind = "extension") {
         $("#pairing-copy").textContent = "Copied ✓";
       };
       $("#pairing-panel").hidden = false;
+    }, (stage) => {
+      // Show exactly which step we're on, so a stall is diagnosable
+      // from a screenshot-free description on a phone.
+      const label = {
+        loading: "Loading wallet connection…",
+        relay: "Contacting pairing service…",
+        pairing: "Generating pairing code…",
+      }[stage];
+      if (label) {
+        $("#pairing-open").textContent = label;
+        setWalletStatus(`Connecting… ${label}`);
+      }
     });
     showConnected();
   } catch (err) {

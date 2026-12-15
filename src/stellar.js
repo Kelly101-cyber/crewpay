@@ -97,8 +97,8 @@ export function friendlyError(err) {
  * WalletConnect, with onPairingUri(uri) for the same-phone deep link /
  * copy-code UI. Returns { address, kind }.
  */
-export async function connectWallet(kind = "extension", onPairingUri) {
-  if (kind === "phone") return connectPhoneWallet(onPairingUri);
+export async function connectWallet(kind = "extension", onPairingUri, onStage) {
+  if (kind === "phone") return connectPhoneWallet(onPairingUri, onStage);
   return connectExtensionWallet();
 }
 

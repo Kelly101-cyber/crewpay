@@ -42,9 +42,13 @@ export const FREIGHTER_API_URL =
 // below. A project ID is a public client identifier, not a secret.
 // Until it is set, "Connect wallet" explains that it isn't
 // switched on yet; the desktop extension path is unaffected.
-export const WALLETCONNECT_PROJECT_ID = "d69bb02ce47d3935a7606a0aa44b0b86";
+export const WALLETCONNECT_PROJECT_ID = "98e78958f3b90e5292c34b9ce4cefcbe";
 export const WALLETCONNECT_SIGN_CLIENT_URL =
   "https://cdn.jsdelivr.net/npm/@walletconnect/sign-client@2.26.1/+esm";
+// Fallback CDN for the same pinned version, tried automatically if the
+// primary CDN can't be reached (some mobile networks block or stall it).
+export const WALLETCONNECT_SIGN_CLIENT_FALLBACK_URL =
+  "https://esm.sh/@walletconnect/sign-client@2.26.1";
 
 export function txExplorerUrl(txHash) {
   return `https://stellar.expert/explorer/testnet/tx/${txHash}`;
