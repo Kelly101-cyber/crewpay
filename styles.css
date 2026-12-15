@@ -882,3 +882,21 @@ input:focus {
   .result-actions .btn { flex: 1 1 150px; }
   .app-main { padding-bottom: 64px; }
 }
+
+/* ---------- Overflow / gap fixes (phone) ---------- */
+html, body { overflow-x: clip; }
+img, svg { max-width: 100%; }
+.contract-id { overflow-wrap: anywhere; word-break: break-all; min-width: 0; }
+.contract-line { min-width: 0; }
+.hero > *, .stellar-card > *, .why > *, .bento > *, .steps-grid > * { min-width: 0; }
+@media (max-width: 640px) {
+  .hero h1 { font-size: clamp(42px, 13vw, 56px); }
+  .eyebrow { letter-spacing: 0.05em; font-size: 12px; }
+  .site-nav { overflow-x: auto; scrollbar-width: none; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .hero-actions .btn { min-width: 0; text-align: center; padding: 14px 12px; }
+  .stellar-card { padding: 28px 20px; }
+  .contract-line { padding: 12px 14px; }
+  .section-title { font-size: clamp(32px, 10vw, 44px); }
+  .final-cta h2 { font-size: clamp(36px, 11vw, 52px); }
+}
