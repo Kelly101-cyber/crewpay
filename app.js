@@ -7,8 +7,6 @@ import {
 } from "./src/split.js";
 import {
   connectWallet,
-  restoreWallet,
-  varialPairingLink,
   createInvoiceOnChain,
   payInvoiceOnChain,
 } from "./src/stellar.js";
@@ -37,7 +35,7 @@ const seedInvoices = [
 
 let invoices = loadInvoices();
 let currentInvoice = null;
-let wallet = null; // { address, kind: "extension" | "phone" } once connected
+let wallet = null; // { address, kind: "extension" } once Freighter is connected
 
 function loadInvoices() {
   try {
@@ -112,71 +110,38 @@ function setWalletStatus(text, isError = false) {
 }
 
 function walletLabel() {
-  return wallet?.kind === "phone" ? "Varial app" : "Freighter";
+  return "Freighter";
 }
 
 function showConnected() {
-  $("#connect-wallet").textContent = wallet.kind === "extension"
-    ? `Connected: ${shortAddress(wallet.address)}` : "Connect Freighter";
-  $("#connect-phone").textContent = wallet.kind === "phone"
-    ? `Connected: ${shortAddress(wallet.address)}` : "Connect wallet";
-  $("#pairing-panel").hidden = true;
-  setWalletStatus(`${walletLabel()} connected on Stellar Testnet.`);
+  const button = $("#connect-wallet");
+  if (button) {
+    button.textContent = `Connected: ${shortAddress(wallet.address)}`;
+  }
+  setWalletStatus("Freighter connected on Stellar Testnet.");
   if (currentInvoice) showPayment(currentInvoice);
 }
 
-async function handleConnect(kind = "extension") {
-  const button = kind === "phone" ? $("#connect-phone") : $("#connect-wallet");
-  button.disabled = true;
-  setWalletStatus(kind === "phone"
-    ? "Connecting… preparing pairing code."
-    : "Connecting… approve in Freighter if it pops up.");
-  if (kind === "phone") {
-    $("#pairing-open").textContent = "Preparing…";
-    $("#pairing-open").removeAttribute("href");
-    $("#pairing-panel").hidden = false;
-  }
+async function handleConnect() {
+  const button = $("#connect-wallet");
+  if (button) button.disabled = true;
+  setWalletStatus("Connecting… approve in Freighter if it pops up.");
   try {
-    wallet = await connectWallet(kind, (uri) => {
-      // Same-phone pairing: deep link into Varial, with copy fallback.
-      $("#pairing-open").textContent = "Open in Varial";
-      $("#pairing-open").href = varialPairingLink(uri);
-      setWalletStatus("Pairing ready — tap Open in Varial and approve there.");
-      $("#pairing-copy").onclick = async () => {
-        try { await navigator.clipboard.writeText(uri); } catch { /* manual copy */ }
-        $("#pairing-copy").textContent = "Copied ✓";
-      };
-      $("#pairing-panel").hidden = false;
-    }, (stage) => {
-      // Show exactly which step we're on, so a stall is diagnosable
-      // from a screenshot-free description on a phone.
-      const label = {
-        loading: "Loading wallet connection…",
-        relay: "Contacting pairing service…",
-        pairing: "Generating pairing code…",
-      }[stage];
-      if (label) {
-        $("#pairing-open").textContent = label;
-        setWalletStatus(`Connecting… ${label}`);
-      }
-    });
+    wallet = await connectWallet("extension");
     showConnected();
   } catch (err) {
     wallet = null;
-    $("#pairing-panel").hidden = true;
     setWalletStatus(err.message, true);
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 
-$("#connect-wallet").addEventListener("click", () => handleConnect("extension"));
-$("#connect-phone").addEventListener("click", () => handleConnect("phone"));
-
-// Phone-wallet sessions persist; restore one silently on load.
-restoreWallet().then((restored) => {
-  if (restored && !wallet) { wallet = restored; showConnected(); }
-}).catch(() => {});
+// The phone WalletConnect button/pairing panel were removed from the UI
+// (src/walletconnect.js stays in the repo, unreachable). Guard the
+// listener so a missing button can never break the rest of the page,
+// and don't silently restore an old phone-wallet session on load.
+$("#connect-wallet")?.addEventListener("click", handleConnect);
 
 // --- Recipient rows in the create form.
 
@@ -354,7 +319,7 @@ function showPayment(invoice, { scroll = false } = {}) {
   } else if (mode === "testnet") {
     payButton.textContent = wallet
       ? `Pay ${invoice.amount} USDC on testnet and split it`
-      : "Connect a wallet to pay on testnet";
+      : "Connect Freighter to pay on testnet";
     payButton.disabled = false;
     note.textContent =
       `Real Stellar testnet invoice #${invoice.onChainId}. The payer needs ` +
@@ -362,11 +327,11 @@ function showPayment(invoice, { scroll = false } = {}) {
       "recipient needs a USDC trustline. Signing happens in your wallet — " +
       "CrewPay never sees your seed phrase.";
   } else {
-    payButton.textContent = "Not payable — recreate with a wallet connected";
+    payButton.textContent = "Not payable — recreate with Freighter connected";
     payButton.disabled = true;
     note.textContent =
       "This invoice was saved locally before wallet wiring, so it doesn't " +
-      "exist on-chain. Recreate it with a wallet connected and real " +
+      "exist on-chain. Recreate it with Freighter connected and real " +
       "Stellar addresses to make it payable.";
   }
   if (scroll) panel.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -420,7 +385,7 @@ $("#create-form").addEventListener("submit", async (event) => {
     if (!isDemo) {
       if (!wallet) {
         throw new Error(
-          "Connect a wallet first (top of the page) to create a real " +
+          "Tap Connect Freighter first (top of the page) to create a real " +
           "testnet invoice — or use demo IDs like demo-ada to try demo mode.",
         );
       }

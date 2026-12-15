@@ -112,7 +112,7 @@ async function connectExtensionWallet() {
   if (!freighter) {
     throw new Error(
       "Couldn't load the Freighter extension library. Check your " +
-      "internet connection, or use Connect wallet instead.",
+      "internet connection, then tap Connect Freighter again.",
     );
   }
 

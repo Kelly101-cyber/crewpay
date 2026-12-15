@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20251215d" />
 </head>
 <body>
   <header class="site-header">
@@ -39,19 +39,9 @@
 
       <div class="wallet-area">
         <div class="wallet-buttons">
-          <button type="button" id="connect-phone" class="btn btn-primary">Connect wallet</button>
-          <button type="button" id="connect-wallet" class="btn btn-ghost">Connect Freighter</button>
+          <button type="button" id="connect-wallet" class="btn btn-primary">Connect Freighter</button>
         </div>
         <span id="wallet-status" class="wallet-status" aria-live="polite"></span>
-        <div id="pairing-panel" class="pairing-panel" hidden>
-          <p class="pairing-title">Pair your phone wallet</p>
-          <p>Approve the connection in the <strong>Varial</strong> app (set to <strong>Test Net</strong> first):</p>
-          <p class="pairing-actions">
-            <a id="pairing-open" class="btn btn-primary" href="#">Open in Varial</a>
-            <button type="button" id="pairing-copy" class="btn btn-ghost">Copy pairing code</button>
-          </p>
-          <p class="hint">If “Open in Varial” doesn't work, copy the pairing code, open Varial, tap the QR scanner icon (top right), and paste it there.</p>
-        </div>
       </div>
     </div>
   </header>
@@ -203,7 +193,7 @@
     <section class="section product" id="create" aria-labelledby="create-title">
       <p class="eyebrow eyebrow-center">Try CrewPay</p>
       <h2 id="create-title" class="section-title">Create your first<br />split invoice</h2>
-      <p class="section-sub">This is the real product, running on Stellar testnet. Demo IDs run a clearly labelled simulation; connect a wallet and use real Stellar addresses to create an on-chain invoice.</p>
+      <p class="section-sub">This is the real product, running on Stellar testnet. Demo IDs run a clearly labelled simulation; connect Freighter and use real Stellar addresses to create an on-chain invoice.</p>
 
       <div class="product-grid">
         <form id="create-form" class="card create-card" novalidate>
@@ -231,7 +221,7 @@
           <p id="split-summary" class="summary" aria-live="polite"></p>
           <p id="form-error" class="error" role="alert"></p>
           <button type="submit" id="create-button" class="primary">Create payment link</button>
-          <p class="hint" id="create-hint">Connect a wallet and use Stellar addresses (G…) to create the invoice on testnet. Demo IDs such as <code>demo-ada</code> run a labelled simulation in this browser.</p>
+          <p class="hint" id="create-hint">Connect Freighter and use Stellar addresses (G…) to create the invoice on testnet. Demo IDs such as <code>demo-ada</code> run a labelled simulation in this browser.</p>
         </form>
 
         <div class="product-side">
@@ -385,7 +375,7 @@
       if (el && !el.textContent) { el.textContent = "Page error: " + (e.message || "script failed to load") + " — please refresh."; el.classList.add("error"); }
     });
   </script>
-  <script type="module" src="app.js?v=20251215c"></script>
+  <script type="module" src="app.js?v=20251215d"></script>
   <script type="module" src="src/animations.js"></script>
 </body>
 </html>
