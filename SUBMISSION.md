@@ -34,7 +34,7 @@ is paid, or no one is — and produces a public, verifiable receipt.
 
 ## How it works
 
-1. **Create** — Connect Freighter/Varial on testnet, enter the title,
+1. **Create** — Connect Freighter on testnet, enter the title,
    total amount, and 1–10 recipients with percentage shares totalling
    100%. Creating the invoice registers it in the CrewPay contract
    (`create_invoice`) and produces a shareable payment link containing the
@@ -66,8 +66,8 @@ in seconds without a wallet — demo state is never presented as on-chain.
 - **Frontend:** Vanilla HTML/CSS/JS, no build step. Stellar SDK and
   Freighter API load lazily from pinned CDN builds, so demo mode works
   even if the CDN is unreachable.
-- **Wallet:** Freighter (now Varial) on Stellar testnet, with an explicit
-  network check before signing.
+- **Wallet:** Freighter on Stellar testnet (single **Connect Freighter**
+  button), with an explicit network check before signing.
 - **Tests:** Node unit tests for the split/amount logic (integer units,
   7 decimals — no floating-point money), Rust unit tests for the contract.
 
@@ -79,7 +79,12 @@ in seconds without a wallet — demo state is never presented as on-chain.
 - **Contract explorer:**
   https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS
 - **Demo video:** [TODO: paste demo video link after recording — see DEMO.md]
-- **Live demo:** https://kelly101-cyber.github.io/crewpay/ (demo mode works immediately; phone/extension wallet for testnet)
+- **Live demo:** https://kelly101-cyber.github.io/crewpay/ (demo mode works immediately; Freighter for the real testnet flow)
+- **Proven testnet payment (15 December 2026):** 1 USDC invoice split
+  70/20/10, created and paid through the live site; recipients received
+  0.7 / 0.2 / 0.1 USDC.
+  - Create: https://stellar.expert/explorer/testnet/tx/38754ad4dbb72f0eb5ea639b30ded93e1a68dd983616010a442fc3739d8496d8
+  - Pay: https://stellar.expert/explorer/testnet/tx/3fcc522ba1a232d24ff1cabcac41541bd4de1a5c23ebf28391fbcf7265cac8ff
 
 ## Run it yourself (judges)
 
@@ -99,11 +104,10 @@ faucet → create and pay an invoice).
 
 - **Demo mode is simulated.** Invoices with `demo-…` recipient IDs never
   touch the chain; the UI and receipts say DEMO.
-- **Wallet flow implemented, final human test pending.**
-  [TODO: update this line after the end-to-end Freighter test — replace
-  with the date it was proven and a link to a real paid invoice
-  transaction, or keep this wording if it is still unproven at submit
-  time. Do not claim it works end-to-end until it has been done.]
+- **Wallet flow proven end-to-end** on 15 December 2026 (see the create
+  and pay transaction links above). Signing is via the Freighter
+  extension; an earlier phone-pairing path was removed from the UI after
+  it proved unreliable on mobile networks.
 - **Testnet only.** Not audited; must not be used with real funds.
 - No user accounts, email notifications, recurring invoices, fiat
   on/off-ramp, or invoice editing/cancellation after creation.
@@ -124,7 +128,7 @@ the world without bank accounts in the same country.
 
 ## Roadmap
 
-1. Prove and polish the end-to-end wallet flow (live demo is hosted on GitHub Pages).
+1. Polish the proven end-to-end wallet flow and add mobile signing back via a reliable route.
 2. Recipient onboarding help: one-click trustline setup and
    "you've been added to an invoice" claim links.
 3. Invoice management: cancel/refund before payment, due dates,
