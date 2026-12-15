@@ -129,12 +129,19 @@ async function handleConnect(kind = "extension") {
   const button = kind === "phone" ? $("#connect-phone") : $("#connect-wallet");
   button.disabled = true;
   setWalletStatus(kind === "phone"
-    ? "Connecting… approve in the Varial app."
+    ? "Connecting… preparing pairing code."
     : "Connecting… approve in Freighter if it pops up.");
+  if (kind === "phone") {
+    $("#pairing-open").textContent = "Preparing…";
+    $("#pairing-open").removeAttribute("href");
+    $("#pairing-panel").hidden = false;
+  }
   try {
     wallet = await connectWallet(kind, (uri) => {
       // Same-phone pairing: deep link into Varial, with copy fallback.
+      $("#pairing-open").textContent = "Open in Varial";
       $("#pairing-open").href = varialPairingLink(uri);
+      setWalletStatus("Pairing ready — tap Open in Varial and approve there.");
       $("#pairing-copy").onclick = async () => {
         try { await navigator.clipboard.writeText(uri); } catch { /* manual copy */ }
         $("#pairing-copy").textContent = "Copied ✓";

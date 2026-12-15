@@ -18,6 +18,13 @@ import {
 export const WC_CHAIN_ID = "stellar:testnet";
 
 let clientPromise = null;
+
+function withTimeout(promise, ms, message) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms)),
+  ]);
+}
 let activeSession = null; // { topic, address }
 
 export function phoneWalletConfigured() {
@@ -60,7 +67,10 @@ async function loadClient() {
         );
       });
   }
-  return clientPromise;
+  return withTimeout(clientPromise, 25000,
+    "WalletConnect is taking too long to load. Check your internet " +
+    "connection, then refresh and try again. If it keeps happening, " +
+    "the site domain may need allowlisting in the Reown project.");
 }
 
 function sessionAddress(session) {
@@ -101,7 +111,7 @@ export async function connectPhoneWallet(onPairingUri) {
   if (restored) return restored;
 
   const client = await loadClient();
-  const { uri, approval } = await client.connect({
+  const { uri, approval } = await withTimeout(client.connect({
     requiredNamespaces: {
       stellar: {
         chains: [WC_CHAIN_ID],
@@ -109,7 +119,10 @@ export async function connectPhoneWallet(onPairingUri) {
         events: ["accountsChanged", "chainChanged"],
       },
     },
-  });
+  }), 25000,
+    "Couldn't reach the WalletConnect relay. Check your internet " +
+    "connection, then refresh and try again. If it keeps happening, " +
+    "the site domain may need allowlisting in the Reown project.");
   if (uri && onPairingUri) onPairingUri(uri);
 
   let session;
