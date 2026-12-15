@@ -9,7 +9,11 @@ import {
   connectWallet,
   createInvoiceOnChain,
   payInvoiceOnChain,
+  probeExtension,
+  restoreWallet,
+  varialPairingLink,
 } from "./src/stellar.js";
+import { chooseConnectMode } from "./src/connect-mode.js";
 import { txExplorerUrl } from "./src/config.js";
 
 const STORAGE_KEY = "crewpay.invoices.v1";
@@ -35,7 +39,7 @@ const seedInvoices = [
 
 let invoices = loadInvoices();
 let currentInvoice = null;
-let wallet = null; // { address, kind: "extension" } once Freighter is connected
+let wallet = null; // { address, kind: "extension" | "phone" } once connected
 
 function loadInvoices() {
   try {
@@ -98,19 +102,73 @@ function decodeInvoice(encoded) {
 }
 
 function shareLink(invoice) {
-  return `${location.origin}${location.pathname}#invoice=${encodeInvoice(invoice)}`;
+  // Payment links live on pay.html, whatever page created the invoice.
+  // Works at a domain root and under a subpath (e.g. GitHub Pages /crewpay/).
+  const dir = location.pathname.slice(0, location.pathname.lastIndexOf("/") + 1);
+  return `${location.origin}${dir}pay.html#invoice=${encodeInvoice(invoice)}`;
 }
 
 // --- Wallet connection.
+//
+// One button, top-right, two real paths:
+// - "extension": Freighter extension (desktop, or Mises on a phone).
+// - "phone": Varial mobile app over WalletConnect (normal mobile
+//   Chrome, which cannot run extensions) — pairing panel below the
+//   header with an "Open in Varial" deep link + copy-the-code fallback.
+// Extension presence always wins so the proven Mises route is untouched.
+
+function syncExtensionPresent() {
+  return Boolean(window.freighter || window.freighterApi);
+}
+
+function detectConnectMode() {
+  return chooseConnectMode({
+    extensionPresent: syncExtensionPresent(),
+    coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+    maxTouchPoints: navigator.maxTouchPoints ?? 0,
+    viewportWidth: window.innerWidth,
+  });
+}
+
+let connectMode = detectConnectMode();
+let extensionProbe = null; // cached probeExtension() promise
+
+function connectButtonLabel() {
+  return connectMode === "phone" ? "Connect wallet" : "Connect Freighter";
+}
+
+function applyConnectMode() {
+  const button = $("#connect-wallet");
+  if (button && !wallet) button.textContent = connectButtonLabel();
+}
+
+// Some extension browsers (Mises) may not set window.freighter before
+// our script runs. Probe with the freighter-api check in the background
+// and flip to the extension path if it answers; handleConnect also
+// awaits this probe so a fast tap can't start pairing by mistake.
+function probeForExtension() {
+  if (connectMode === "extension") return Promise.resolve(true);
+  if (!extensionProbe) {
+    extensionProbe = probeExtension().then((present) => {
+      if (present && connectMode === "phone" && !wallet) {
+        connectMode = "extension";
+        applyConnectMode();
+      }
+      return present;
+    });
+  }
+  return extensionProbe;
+}
 
 function setWalletStatus(text, isError = false) {
   const status = $("#wallet-status");
+  if (!status) return;
   status.textContent = text;
   status.classList.toggle("error", isError);
 }
 
 function walletLabel() {
-  return "Freighter";
+  return wallet?.kind === "phone" ? "the Varial app" : "Freighter";
 }
 
 function showConnected() {
@@ -118,35 +176,163 @@ function showConnected() {
   if (button) {
     button.textContent = `Connected: ${shortAddress(wallet.address)}`;
   }
-  setWalletStatus("Freighter connected on Stellar Testnet.");
+  setWalletStatus(wallet.kind === "phone"
+    ? "Wallet connected on Stellar Testnet."
+    : "Freighter connected on Stellar Testnet.");
+  hidePairingPanel();
   if (currentInvoice) showPayment(currentInvoice);
 }
+
+// --- Phone pairing panel.
+
+const PAIRING_STAGES = {
+  loading: "Loading wallet connection…",
+  relay: "Contacting pairing service…",
+  pairing: "Generating pairing code…",
+  ready: "Pairing ready — open Varial and approve the connection.",
+};
+
+let pairingUri = null;
+
+function showPairingPanel(stageText) {
+  const panel = $("#pairing-panel");
+  if (!panel) return;
+  $("#pairing-stage").textContent = stageText;
+  $("#pairing-error").textContent = "";
+  $("#pairing-feedback").textContent = "";
+  panel.hidden = false;
+}
+
+function hidePairingPanel() {
+  const panel = $("#pairing-panel");
+  if (panel) panel.hidden = true;
+}
+
+function setPairingStage(stage) {
+  const el = $("#pairing-stage");
+  if (el && PAIRING_STAGES[stage]) el.textContent = PAIRING_STAGES[stage];
+}
+
+function onPairingUri(uri) {
+  pairingUri = uri;
+  const open = $("#pairing-open");
+  if (open) {
+    open.href = varialPairingLink(uri);
+    open.hidden = false;
+  }
+  const copy = $("#pairing-copy");
+  if (copy) copy.hidden = false;
+  setPairingStage("ready");
+}
+
+function showPairingError(message) {
+  const panel = $("#pairing-panel");
+  if (!panel || panel.hidden) {
+    // User closed the panel mid-attempt: surface the error in the
+    // status line instead of reopening it uninvited.
+    setWalletStatus(message, true);
+    return;
+  }
+  $("#pairing-stage").textContent = "";
+  $("#pairing-error").textContent =
+    `${message} Tap Connect wallet to try again.`;
+  // The old pairing code is stale once an attempt fails.
+  pairingUri = null;
+  const open = $("#pairing-open");
+  if (open) open.hidden = true;
+  const copy = $("#pairing-copy");
+  if (copy) copy.hidden = true;
+}
+
+async function copyPairingCode() {
+  if (!pairingUri) return;
+  const button = $("#pairing-copy");
+  const feedback = $("#pairing-feedback");
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(pairingUri);
+    copied = true;
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = pairingUri;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    try { copied = document.execCommand("copy"); } catch { copied = false; }
+    textarea.remove();
+  }
+  if (copied) {
+    if (feedback) {
+      feedback.textContent =
+        "Pairing code copied — paste it into Varial's QR scanner.";
+    }
+    if (button) {
+      button.textContent = "Code copied ✓";
+      setTimeout(() => { button.textContent = "Copy pairing code"; }, 2500);
+    }
+  } else if (feedback) {
+    feedback.textContent =
+      "Couldn't copy automatically — tap Open in Varial instead.";
+  }
+}
+
+$("#pairing-close")?.addEventListener("click", hidePairingPanel);
+$("#pairing-copy")?.addEventListener("click", copyPairingCode);
 
 async function handleConnect() {
   const button = $("#connect-wallet");
   if (button) button.disabled = true;
-  setWalletStatus("Connecting… approve in Freighter if it pops up.");
   try {
-    wallet = await connectWallet("extension");
+    // Extension wins even on a phone: wait for the background probe
+    // before starting WalletConnect pairing.
+    if (connectMode === "phone") await probeForExtension();
+
+    if (connectMode === "phone") {
+      setWalletStatus("");
+      showPairingPanel(PAIRING_STAGES.loading);
+      wallet = await connectWallet("phone", onPairingUri, setPairingStage);
+    } else {
+      hidePairingPanel();
+      setWalletStatus("Connecting… approve in Freighter if it pops up.");
+      wallet = await connectWallet("extension");
+    }
     showConnected();
   } catch (err) {
     wallet = null;
-    setWalletStatus(err.message, true);
+    if (connectMode === "phone") {
+      showPairingError(err.message);
+    } else {
+      setWalletStatus(err.message, true);
+    }
   } finally {
-    if (button) button.disabled = false;
+    if (button) {
+      button.disabled = false;
+      if (!wallet) button.textContent = connectButtonLabel();
+    }
   }
 }
 
-// The phone WalletConnect button/pairing panel were removed from the UI
-// (src/walletconnect.js stays in the repo, unreachable). Guard the
-// listener so a missing button can never break the rest of the page,
-// and don't silently restore an old phone-wallet session on load.
 $("#connect-wallet")?.addEventListener("click", handleConnect);
+
+// Label the button for this browser, check for a late-appearing
+// extension, and restore a previous phone-wallet session — only on
+// the phone path, so extension users are never hijacked.
+applyConnectMode();
+probeForExtension().then(async () => {
+  if (connectMode !== "phone" || wallet) return;
+  const restored = await restoreWallet().catch(() => null);
+  if (restored && !wallet && connectMode === "phone") {
+    wallet = restored;
+    showConnected();
+  }
+});
 
 // --- Recipient rows in the create form.
 
 function addRecipientRow({ name = "", address = "", percent = "" } = {}) {
   const rows = $("#recipients");
+  if (!rows || !$("#recipient-template")) return; // create page only
   if (rows.children.length >= MAX_RECIPIENTS) return;
   const row = $("#recipient-template").content.firstElementChild.cloneNode(true);
   row.querySelector(".r-name").value = name;
@@ -162,7 +348,9 @@ function addRecipientRow({ name = "", address = "", percent = "" } = {}) {
 }
 
 function readRecipients() {
-  return [...$("#recipients").children].map((row) => ({
+  const rows = $("#recipients");
+  if (!rows) return [];
+  return [...rows.children].map((row) => ({
     name: row.querySelector(".r-name").value.trim(),
     address: row.querySelector(".r-address").value.trim(),
     percent: row.querySelector(".r-percent").value,
@@ -171,6 +359,7 @@ function readRecipients() {
 
 function updateSummary() {
   const summary = $("#split-summary");
+  if (!summary || !$("#amount")) return; // create page only
   const recipients = readRecipients();
   const totalPercent = recipients.reduce((sum, r) => sum + (Number(r.percent) || 0), 0);
   const amount = $("#amount").value;
@@ -206,7 +395,9 @@ function splitListHtml(invoice) {
 }
 
 function renderInvoices() {
-  $("#invoice-list").innerHTML = invoices.map((invoice) => `
+  const list = $("#invoice-list");
+  if (!list) return; // dashboard page only
+  list.innerHTML = invoices.map((invoice) => `
     <article class="card invoice-card">
       <h3>${escapeHtml(invoice.title)}</h3>
       <p class="meta">${escapeHtml(invoice.amount)} USDC · ${invoice.recipients.length} people</p>
@@ -221,7 +412,7 @@ function renderInvoices() {
   document.querySelectorAll("[data-open]").forEach((button) => {
     button.addEventListener("click", () => {
       const invoice = invoices.find((inv) => inv.id === button.dataset.open);
-      if (invoice) showPayment(invoice, { scroll: true });
+      if (invoice) location.href = shareLink(invoice); // pay.html#invoice=…
     });
   });
   document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -242,7 +433,8 @@ async function copyText(text, button) {
     }
   } catch {
     // Clipboard can be unavailable (e.g. file://); the link stays visible to copy manually.
-    $("#share-link").select();
+    $("#share-link")?.select();
+    $("#result-share-link")?.select();
   }
 }
 
@@ -264,6 +456,7 @@ let lastSuccessKey = null;
  */
 function renderPaymentSuccess(invoice, mode) {
   const box = $("#payment-success");
+  if (!box) return; // pay page only
   if (invoice.status !== "paid") {
     box.hidden = true;
     box.innerHTML = "";
@@ -291,9 +484,12 @@ function renderPaymentSuccess(invoice, mode) {
 
 function showPayment(invoice, { scroll = false } = {}) {
   currentInvoice = invoice;
-  const mode = invoiceMode(invoice);
   const panel = $("#payment-panel");
+  if (!panel) return; // pay page only
+  const mode = invoiceMode(invoice);
   panel.hidden = false;
+  const empty = $("#pay-empty");
+  if (empty) empty.hidden = true;
   $("#payment-title").textContent = invoice.title;
   $("#payment-amount").textContent = `${invoice.amount} USDC`;
   $("#payment-splits").innerHTML = splitListHtml(invoice);
@@ -319,7 +515,7 @@ function showPayment(invoice, { scroll = false } = {}) {
   } else if (mode === "testnet") {
     payButton.textContent = wallet
       ? `Pay ${invoice.amount} USDC on testnet and split it`
-      : "Connect Freighter to pay on testnet";
+      : `${connectButtonLabel()} to pay on testnet`;
     payButton.disabled = false;
     note.textContent =
       `Real Stellar testnet invoice #${invoice.onChainId}. The payer needs ` +
@@ -327,25 +523,51 @@ function showPayment(invoice, { scroll = false } = {}) {
       "recipient needs a USDC trustline. Signing happens in your wallet — " +
       "CrewPay never sees your seed phrase.";
   } else {
-    payButton.textContent = "Not payable — recreate with Freighter connected";
+    payButton.textContent = "Not payable — recreate with wallet connected";
     payButton.disabled = true;
     note.textContent =
       "This invoice was saved locally before wallet wiring, so it doesn't " +
-      "exist on-chain. Recreate it with Freighter connected and real " +
+      "exist on-chain. Recreate it with your wallet connected and real " +
       "Stellar addresses to make it payable.";
   }
   if (scroll) panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// --- Events.
+/** After creating on create.html: show the share-link result card. */
+function showCreatedInvoice(invoice) {
+  currentInvoice = invoice;
+  const result = $("#create-result");
+  if (!result) {
+    showPayment(invoice, { scroll: true });
+    return;
+  }
+  const mode = invoiceMode(invoice);
+  $("#create-result-title").textContent =
+    `${invoice.title} — ${invoice.amount} USDC`;
+  $("#create-result-badge").textContent = mode === "demo"
+    ? "DEMO — simulated"
+    : `Testnet invoice #${invoice.onChainId ?? "?"}`;
+  $("#create-result-note").textContent = mode === "demo"
+    ? "Demo invoice — paying it simulates the split in the browser and moves no funds. Share the link or open the payment page to try it."
+    : "Created on Stellar testnet. Share the link with whoever is paying — they connect their wallet on the payment page and every share is sent in one transaction.";
+  $("#result-share-link").value = shareLink(invoice);
+  $("#result-open-payment").href = shareLink(invoice);
+  result.hidden = false;
+  result.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-$("#add-recipient").addEventListener("click", () => addRecipientRow());
-$("#amount").addEventListener("input", updateSummary);
-$("#copy-link").addEventListener("click", (event) => {
+// --- Events. Every lookup is guarded: each page loads the same app.js.
+
+$("#add-recipient")?.addEventListener("click", () => addRecipientRow());
+$("#amount")?.addEventListener("input", updateSummary);
+$("#copy-link")?.addEventListener("click", (event) => {
+  if (currentInvoice) copyText(shareLink(currentInvoice), event.currentTarget);
+});
+$("#result-copy-link")?.addEventListener("click", (event) => {
   if (currentInvoice) copyText(shareLink(currentInvoice), event.currentTarget);
 });
 
-$("#create-form").addEventListener("submit", async (event) => {
+$("#create-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const error = $("#form-error");
   const createButton = $("#create-button");
@@ -385,8 +607,8 @@ $("#create-form").addEventListener("submit", async (event) => {
     if (!isDemo) {
       if (!wallet) {
         throw new Error(
-          "Tap Connect Freighter first (top of the page) to create a real " +
-          "testnet invoice — or use demo IDs like demo-ada to try demo mode.",
+          `Tap ${connectButtonLabel()} first (top of the page) to create a ` +
+          "real testnet invoice — or use demo IDs like demo-ada to try demo mode.",
         );
       }
       createButton.disabled = true;
@@ -410,13 +632,13 @@ $("#create-form").addEventListener("submit", async (event) => {
     invoices.unshift(invoice);
     saveInvoices();
     renderInvoices();
-    showPayment(invoice, { scroll: true });
+    showCreatedInvoice(invoice);
   } catch (err) {
     error.textContent = err.message;
   }
 });
 
-$("#pay-button").addEventListener("click", async () => {
+$("#pay-button")?.addEventListener("click", async () => {
   if (!currentInvoice || currentInvoice.status === "paid") return;
   const invoice = currentInvoice;
   const mode = invoiceMode(invoice);
@@ -474,20 +696,35 @@ $("#pay-button").addEventListener("click", async () => {
   }
 });
 
-// --- Init: demo crew prefilled so the first invoice takes seconds to create.
+// --- Init, per page: create form prefilled, dashboard list rendered,
+// payment panel filled from the share-link hash.
 
-addRecipientRow({ name: "You — developer", address: "demo-you", percent: 70 });
-addRecipientRow({ name: "Designer", address: "demo-designer", percent: 20 });
-addRecipientRow({ name: "Writer", address: "demo-writer", percent: 10 });
-$("#title").value = "Website job";
-$("#amount").value = "100";
-updateSummary();
+if ($("#create-form")) {
+  // Demo crew prefilled so the first invoice takes seconds to create.
+  addRecipientRow({ name: "You — developer", address: "demo-you", percent: 70 });
+  addRecipientRow({ name: "Designer", address: "demo-designer", percent: 20 });
+  addRecipientRow({ name: "Writer", address: "demo-writer", percent: 10 });
+  $("#title").value = "Website job";
+  $("#amount").value = "100";
+  updateSummary();
+}
 renderInvoices();
 
 if (location.hash.startsWith("#invoice=")) {
-  try {
-    showPayment(decodeInvoice(location.hash.slice("#invoice=".length)), { scroll: true });
-  } catch {
-    // A malformed link just lands on the normal page.
+  if ($("#payment-panel")) {
+    try {
+      showPayment(decodeInvoice(location.hash.slice("#invoice=".length)));
+    } catch {
+      // A malformed link falls through to the empty state below.
+      const empty = $("#pay-empty");
+      if (empty) empty.hidden = false;
+    }
+  } else {
+    // Old share links pointed at the landing page (or another page
+    // without a payment panel): forward to pay.html with the same hash.
+    location.replace(`pay.html${location.hash}`);
   }
+} else {
+  const empty = $("#pay-empty");
+  if (empty) empty.hidden = false;
 }

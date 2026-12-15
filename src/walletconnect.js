@@ -52,8 +52,7 @@ async function loadClient(onStage) {
   if (!phoneWalletConfigured()) {
     throw new Error(
       "Phone-wallet connect isn't switched on yet: CrewPay needs a free " +
-      "WalletConnect project ID (see src/config.js). Desktop users can " +
-      "use Connect Freighter, and demo mode works for everyone.",
+      "WalletConnect project ID (see src/config.js).",
     );
   }
   if (!clientPromise) {
@@ -198,8 +197,8 @@ export async function signXdrWithPhoneWallet(xdr, address) {
     const restored = await restorePhoneWallet();
     if (!restored) {
       throw new Error(
-        "Your phone wallet isn't connected anymore. Tap Connect Freighter " +
-        "and approve there, then try again.",
+        "Your phone wallet isn't connected anymore. Tap Connect wallet " +
+        "and approve in the Varial app, then try again.",
       );
     }
   }

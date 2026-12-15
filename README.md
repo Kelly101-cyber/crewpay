@@ -11,7 +11,7 @@ has to trust one person to forward everyone else's money.
 
 Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
 
-**Live demo:** https://kelly101-cyber.github.io/crewpay/
+**Live demo:** https://getcrewpay.vercel.app/
 
 ## How it works
 

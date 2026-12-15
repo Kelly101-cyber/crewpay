@@ -79,7 +79,7 @@ in seconds without a wallet — demo state is never presented as on-chain.
 - **Contract explorer:**
   https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS
 - **Demo video:** [TODO: paste demo video link after recording — see DEMO.md]
-- **Live demo:** https://kelly101-cyber.github.io/crewpay/ (demo mode works immediately; Freighter for the real testnet flow)
+- **Live demo:** https://getcrewpay.vercel.app/ (demo mode works immediately; Freighter for the real testnet flow)
 - **Proven testnet payment (15 December 2026):** 1 USDC invoice split
   70/20/10, created and paid through the live site; recipients received
   0.7 / 0.2 / 0.1 USDC.

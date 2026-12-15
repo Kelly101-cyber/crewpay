@@ -61,7 +61,7 @@ export function friendlyError(err) {
 
   if (text.includes("user declined") || text.includes("user rejected") ||
       text.includes("rejected") && text.includes("sign")) {
-    return "You cancelled the signature in Freighter, so nothing was sent. " +
+    return "You cancelled the signature in your wallet, so nothing was sent. " +
       "Tap the button again when you're ready to approve.";
   }
   if (text.includes("trustline") || text.includes("trust line") ||
@@ -102,6 +102,28 @@ export async function connectWallet(kind = "extension", onPairingUri, onStage) {
   return connectExtensionWallet();
 }
 
+/**
+ * Lightweight check: is the Freighter extension present in this browser?
+ * Loads only the small freighter-api bundle (not the Stellar SDK) and
+ * asks it — the same postMessage probe the library itself uses, so a
+ * mobile browser running the extension (e.g. Mises) is detected even
+ * when it doesn't set window.freighter. Resolves false on any failure
+ * or after a short timeout; never throws.
+ */
+export async function probeExtension(timeoutMs = 2000) {
+  try {
+    const mod = await import(FREIGHTER_API_URL);
+    const freighter = mod.default ?? mod;
+    const result = await Promise.race([
+      freighter.isConnected(),
+      new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
+    return Boolean(result?.isConnected);
+  } catch {
+    return false;
+  }
+}
+
 /** Restore a persisted phone-wallet session, if any. */
 export async function restoreWallet() {
   return restorePhoneWallet();
@@ -119,9 +141,9 @@ async function connectExtensionWallet() {
   const connected = await freighter.isConnected().catch(() => ({ isConnected: false }));
   if (!connected.isConnected) {
     throw new Error(
-      "Freighter (now called Varial) doesn't seem to be installed in this " +
-      "browser. Install the extension, create a wallet, switch it to " +
-      "Testnet, then tap Connect again. Demo mode still works without it.",
+      "Freighter doesn't seem to be installed in this browser. Install " +
+      "the extension, create a wallet, switch it to Test Net, then tap " +
+      "Connect Freighter again.",
     );
   }
 

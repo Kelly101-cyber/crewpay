@@ -5,36 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CrewPay — One payment. Your whole crew gets paid.</title>
   <meta name="description" content="Create an invoice, define how the money gets split, and let smart contracts handle the payouts automatically. Built on Stellar." />
+  <script>
+    // Old share links pointed at the landing page: send them to the payment page.
+    if (location.hash.startsWith("#invoice=")) {
+      location.replace("pay.html" + location.hash);
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20251215d" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20251215i" />
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="#top" aria-label="CrewPay home">
+      <a class="logo" href="index.html" aria-label="CrewPay home">
         <svg class="logo-mark" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="logo-grad" x1="0" y1="0" x2="36" y2="36">
-              <stop offset="0" stop-color="#2f7bff"/>
-              <stop offset="1" stop-color="#38bdf8"/>
-            </linearGradient>
-          </defs>
-          <rect x="1" y="1" width="34" height="34" rx="10" fill="url(#logo-grad)"/>
-          <circle cx="12" cy="18" r="3" fill="#fff"/>
-          <circle cx="25" cy="10" r="2.4" fill="#fff"/>
-          <circle cx="25" cy="18" r="2.4" fill="#fff" opacity="0.8"/>
-          <circle cx="25" cy="26" r="2.4" fill="#fff" opacity="0.6"/>
-          <path d="M14.6 16.4 22.6 11.4M15 18h7.6M14.6 19.6l8 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="1" y="1" width="34" height="34" rx="10" fill="#9caf88"/>
+          <circle cx="12" cy="18" r="3" fill="#16200f"/>
+          <circle cx="25" cy="10" r="2.4" fill="#16200f"/>
+          <circle cx="25" cy="18" r="2.4" fill="#16200f" opacity="0.75"/>
+          <circle cx="25" cy="26" r="2.4" fill="#16200f" opacity="0.55"/>
+          <path d="M14.6 16.4 22.6 11.4M15 18h7.6M14.6 19.6l8 5" stroke="#16200f" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         <span class="logo-word">CrewPay</span>
       </a>
 
-      <nav class="site-nav" aria-label="Sections">
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
-        <a href="#about">About</a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#how">How it works</a>
+        <a href="create.html">Create</a>
+        <a href="dashboard.html">Dashboard</a>
       </nav>
 
       <div class="wallet-area">
@@ -44,6 +45,21 @@
         <span id="wallet-status" class="wallet-status" aria-live="polite"></span>
       </div>
     </div>
+
+    <div class="connect-panel" id="pairing-panel" hidden>
+      <div class="connect-panel-card" role="region" aria-labelledby="pairing-title">
+        <button type="button" class="connect-panel-close" id="pairing-close" aria-label="Close wallet connection">&times;</button>
+        <h2 class="connect-panel-title" id="pairing-title">Connect your wallet</h2>
+        <p class="connect-panel-stage" id="pairing-stage" aria-live="polite">Loading wallet connection&hellip;</p>
+        <p class="connect-panel-body">Approve the connection in the Varial app &mdash; make sure your wallet is set to <strong>Test Net</strong>. If <strong>Open in Varial</strong> doesn&rsquo;t launch the app, tap <strong>Copy pairing code</strong>, then paste the code into Varial&rsquo;s QR scanner (top right of the app).</p>
+        <div class="connect-panel-actions">
+          <a class="btn btn-primary" id="pairing-open" href="#" hidden>Open in Varial</a>
+          <button type="button" class="btn btn-ghost" id="pairing-copy" hidden>Copy pairing code</button>
+        </div>
+        <p class="connect-panel-feedback" id="pairing-feedback" aria-live="polite"></p>
+        <p class="connect-panel-error" id="pairing-error" aria-live="polite"></p>
+      </div>
+    </div>
   </header>
 
   <main id="top">
@@ -51,10 +67,10 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow reveal-load" style="--d:0ms"><span class="eyebrow-dot" aria-hidden="true"></span> Collaborative payments on Stellar · Testnet</p>
-        <h1 class="reveal-load" style="--d:110ms">One payment.<br />Your whole crew<br /><span class="grad-text">gets paid.</span></h1>
+        <h1 class="reveal-load" style="--d:110ms">One payment.<br />Your whole crew<br /><span class="accent-text">gets paid.</span></h1>
         <p class="lede reveal-load" style="--d:230ms">Create an invoice, define how the money gets split, and let smart contracts handle the payouts automatically.</p>
         <div class="hero-actions reveal-load" style="--d:350ms">
-          <a class="btn btn-primary btn-large" href="#create">Get Started</a>
+          <a class="btn btn-primary btn-large" href="create.html">Get Started</a>
           <a class="btn btn-ghost btn-large" href="#how">See How It Works</a>
         </div>
         <ul class="hero-points reveal-load" style="--d:460ms">
@@ -65,8 +81,8 @@
       </div>
 
       <div class="dash-wrap">
-        <span class="float-badge badge-incoming" aria-hidden="true"><span class="badge-dot dot-blue"></span>+$1,000 received</span>
-        <span class="float-badge badge-payout" aria-hidden="true"><span class="badge-dot dot-cyan"></span>Payout sent · $700</span>
+        <span class="float-badge badge-incoming" aria-hidden="true"><span class="badge-dot dot-sage"></span>+$1,000 received</span>
+        <span class="float-badge badge-payout" aria-hidden="true"><span class="badge-dot dot-moss"></span>Payout sent · $700</span>
         <span class="float-badge badge-done" aria-hidden="true"><span class="badge-check">✓</span> Split complete</span>
       <div class="dash-card play" id="dash-card" role="img" aria-label="Illustrative demo: a 1,000 dollar payment distributed 70 percent to the project lead, 20 percent to the designer and 10 percent to the developer">
         <div class="dash-head">
@@ -81,11 +97,6 @@
           <span class="status-pill status-success"><span class="pulse-dot" aria-hidden="true"></span> Distributed</span>
         </div>
         <svg class="dash-flow-svg" viewBox="0 0 300 58" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="flow-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#38bdf8"/>
-            </linearGradient>
-          </defs>
           <path class="flow-path" pathLength="100" d="M150 2 V20 Q150 34 120 40 L44 54"/>
           <path class="flow-path" pathLength="100" d="M150 2 V54"/>
           <path class="flow-path" pathLength="100" d="M150 2 V20 Q150 34 180 40 L256 54"/>
@@ -96,17 +107,17 @@
         </svg>
         <ul class="dash-rows">
           <li class="dash-row">
-            <span class="avatar avatar-blue" aria-hidden="true">PL</span>
+            <span class="avatar avatar-sage" aria-hidden="true">PL</span>
             <span class="dash-person"><strong>Project Lead</strong><span class="dash-bar"><span class="dash-fill fill-70"></span></span></span>
             <span class="dash-share"><strong data-count="700" data-prefix="$" data-delay="1050">$700</strong><span data-count="70" data-suffix="%" data-delay="1050">70%</span></span>
           </li>
           <li class="dash-row">
-            <span class="avatar avatar-cyan" aria-hidden="true">DE</span>
+            <span class="avatar avatar-moss" aria-hidden="true">DE</span>
             <span class="dash-person"><strong>Designer</strong><span class="dash-bar"><span class="dash-fill fill-20"></span></span></span>
             <span class="dash-share"><strong data-count="200" data-prefix="$" data-delay="1300">$200</strong><span data-count="20" data-suffix="%" data-delay="1300">20%</span></span>
           </li>
           <li class="dash-row">
-            <span class="avatar avatar-violet" aria-hidden="true">DV</span>
+            <span class="avatar avatar-sand" aria-hidden="true">DV</span>
             <span class="dash-person"><strong>Developer</strong><span class="dash-bar"><span class="dash-fill fill-10"></span></span></span>
             <span class="dash-share"><strong data-count="100" data-prefix="$" data-delay="1550">$100</strong><span data-count="10" data-suffix="%" data-delay="1550">10%</span></span>
           </li>
@@ -189,76 +200,6 @@
       </div>
     </section>
 
-    <!-- Product -->
-    <section class="section product" id="create" aria-labelledby="create-title">
-      <p class="eyebrow eyebrow-center">Try CrewPay</p>
-      <h2 id="create-title" class="section-title">Create your first<br />split invoice</h2>
-      <p class="section-sub">This is the real product, running on Stellar testnet. Demo IDs run a clearly labelled simulation; connect Freighter and use real Stellar addresses to create an on-chain invoice.</p>
-
-      <div class="product-grid">
-        <form id="create-form" class="card create-card" novalidate>
-          <div class="card-head">
-            <span class="card-head-label">New invoice</span>
-            <span class="status-pill status-neutral">Testnet / demo</span>
-          </div>
-          <label class="field">
-            <span class="field-label">What is it for?</span>
-            <input id="title" type="text" placeholder="e.g. Website relaunch" maxlength="80" required />
-          </label>
-          <label class="field">
-            <span class="field-label">Total amount</span>
-            <span class="amount-wrap">
-              <input id="amount" type="number" min="0" step="0.01" placeholder="100" inputmode="decimal" required />
-              <span class="amount-unit" aria-hidden="true">USDC</span>
-            </span>
-          </label>
-
-          <div class="recipients-head">
-            <span>Who gets paid?</span>
-            <button type="button" id="add-recipient" class="btn btn-ghost btn-small">+ Add person</button>
-          </div>
-          <div id="recipients" class="recipients"></div>
-          <p id="split-summary" class="summary" aria-live="polite"></p>
-          <p id="form-error" class="error" role="alert"></p>
-          <button type="submit" id="create-button" class="primary">Create payment link</button>
-          <p class="hint" id="create-hint">Connect Freighter and use Stellar addresses (G…) to create the invoice on testnet. Demo IDs such as <code>demo-ada</code> run a labelled simulation in this browser.</p>
-        </form>
-
-        <div class="product-side">
-          <section id="payment-panel" class="card payment" hidden aria-labelledby="payment-title">
-            <div class="card-head">
-              <span class="card-head-label">Payment link</span>
-              <span class="status-pill status-neutral">Share / pay</span>
-            </div>
-            <div class="payment-head">
-              <h3 id="payment-title"></h3>
-              <p class="payment-amount" id="payment-amount"></p>
-            </div>
-            <div id="payment-success" class="payment-success" hidden></div>
-            <ul id="payment-splits" class="split-list"></ul>
-            <label class="field share-label">
-              <span class="field-label">Share this link</span>
-              <span class="share-row">
-                <input id="share-link" type="text" readonly />
-                <button type="button" id="copy-link" class="btn btn-ghost">Copy</button>
-              </span>
-            </label>
-            <button type="button" id="pay-button" class="primary"></button>
-            <p id="payment-note" class="hint" aria-live="polite"></p>
-            <p id="payment-receipt" class="hint receipt"></p>
-          </section>
-
-          <section class="dashboard" id="invoices" aria-labelledby="invoices-title">
-            <div class="dashboard-head">
-              <h3 id="invoices-title">Your invoices</h3>
-              <p class="card-sub">Saved in this browser. Demo invoices are simulated and labelled.</p>
-            </div>
-            <div id="invoice-list" class="invoice-grid"></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
     <!-- Why CrewPay / About -->
     <section class="section why" id="about" aria-labelledby="why-title">
       <div class="why-copy">
@@ -300,14 +241,14 @@
         </div>
         <div class="stellar-visual" aria-hidden="true">
           <svg viewBox="0 0 220 220" fill="none">
-            <circle cx="110" cy="110" r="88" stroke="rgba(96,165,250,.25)" stroke-width="1.5" stroke-dasharray="4 6"/>
-            <circle cx="110" cy="110" r="58" stroke="rgba(96,165,250,.35)" stroke-width="1.5"/>
-            <circle cx="110" cy="110" r="30" fill="rgba(47,123,255,.18)" stroke="#2f7bff" stroke-width="1.5"/>
-            <circle cx="110" cy="110" r="7" fill="#4da3ff"/>
-            <circle cx="110" cy="22" r="6" fill="#38bdf8"/>
-            <circle cx="168" cy="110" r="5" fill="#60a5fa"/>
-            <circle cx="66" cy="166" r="5" fill="#818cf8"/>
-            <path d="M110 103V28M116 114l47-2M104 116l-34 46" stroke="rgba(125,211,252,.55)" stroke-width="1.5"/>
+            <circle cx="110" cy="110" r="88" stroke="rgba(156,175,136,.28)" stroke-width="1.5" stroke-dasharray="4 6"/>
+            <circle cx="110" cy="110" r="58" stroke="rgba(156,175,136,.4)" stroke-width="1.5"/>
+            <circle cx="110" cy="110" r="30" fill="rgba(156,175,136,.16)" stroke="#9caf88" stroke-width="1.5"/>
+            <circle cx="110" cy="110" r="7" fill="#9caf88"/>
+            <circle cx="110" cy="22" r="6" fill="#c3d4b4"/>
+            <circle cx="168" cy="110" r="5" fill="#7d9471"/>
+            <circle cx="66" cy="166" r="5" fill="#c2b299"/>
+            <path d="M110 103V28M116 114l47-2M104 116l-34 46" stroke="rgba(183,201,168,.55)" stroke-width="1.5"/>
           </svg>
         </div>
       </div>
@@ -317,31 +258,32 @@
     <section class="section final-cta" aria-labelledby="cta-title">
       <h2 id="cta-title">Your crew deserves<br />seamless payments.</h2>
       <p>Make collaborative payments simpler with CrewPay.</p>
-      <a class="btn btn-primary btn-large" href="#create">Start with CrewPay</a>
+      <a class="btn btn-primary btn-large" href="create.html">Start with CrewPay</a>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <a class="logo" href="#top" aria-label="CrewPay home">
+        <a class="logo" href="index.html" aria-label="CrewPay home">
           <svg class="logo-mark" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect x="1" y="1" width="34" height="34" rx="10" fill="#2f7bff"/>
-            <circle cx="12" cy="18" r="3" fill="#fff"/>
-            <circle cx="25" cy="10" r="2.4" fill="#fff"/>
-            <circle cx="25" cy="18" r="2.4" fill="#fff" opacity="0.8"/>
-            <circle cx="25" cy="26" r="2.4" fill="#fff" opacity="0.6"/>
-            <path d="M14.6 16.4 22.6 11.4M15 18h7.6M14.6 19.6l8 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#9caf88"/>
+            <circle cx="12" cy="18" r="3" fill="#16200f"/>
+            <circle cx="25" cy="10" r="2.4" fill="#16200f"/>
+            <circle cx="25" cy="18" r="2.4" fill="#16200f" opacity="0.75"/>
+            <circle cx="25" cy="26" r="2.4" fill="#16200f" opacity="0.55"/>
+            <path d="M14.6 16.4 22.6 11.4M15 18h7.6M14.6 19.6l8 5" stroke="#16200f" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
           <span class="logo-word">CrewPay</span>
         </a>
         <p>Invoice links that split one payment between collaborators, automatically — powered by Stellar smart contracts.</p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
-        <a href="#about">About</a>
-        <a href="#create">Create an invoice</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#how">How it works</a>
+        <a href="create.html">Create an invoice</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#about">About</a>
       </nav>
       <div class="footer-links">
         <a href="https://github.com/Kelly101-cyber/crewpay" target="_blank" rel="noopener">GitHub ↗</a>
@@ -355,18 +297,6 @@
     </div>
   </footer>
 
-  <template id="recipient-template">
-    <fieldset class="recipient">
-      <legend class="visually-hidden">Recipient</legend>
-      <input class="r-name" type="text" placeholder="Name" maxlength="40" aria-label="Recipient name" />
-      <span class="percent-wrap">
-        <input class="r-percent" type="number" min="0" max="100" step="0.5" inputmode="decimal" aria-label="Recipient percentage" />
-        <span aria-hidden="true">%</span>
-      </span>
-      <button type="button" class="remove" aria-label="Remove recipient">×</button>
-      <input class="r-address" type="text" placeholder="Stellar address (G…) or demo ID" aria-label="Recipient Stellar address" autocapitalize="none" autocomplete="off" spellcheck="false" />
-    </fieldset>
-  </template>
 
   <script>
     // Surface script errors on phones (no console): show them in the wallet status line.
@@ -375,7 +305,7 @@
       if (el && !el.textContent) { el.textContent = "Page error: " + (e.message || "script failed to load") + " — please refresh."; el.classList.add("error"); }
     });
   </script>
-  <script type="module" src="app.js?v=20251215d"></script>
-  <script type="module" src="src/animations.js"></script>
+  <script type="module" src="app.js?v=20251215i"></script>
+  <script type="module" src="src/animations.js?v=20251215i"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@ if (dashCard && "IntersectionObserver" in window && !reducedMotion.matches) {
 const revealSelectors = [
   ".section .eyebrow", ".section-title", ".section-sub",
   ".step-card", ".bento-card",
-  ".create-card", ".dashboard",
+  ".create-card", ".dashboard", ".page-head", ".payment", ".create-result", ".pay-empty",
   ".why-copy", ".why-list li",
   ".stellar-card", ".final-cta", ".site-footer .footer-inner", ".footer-base",
 ];
