@@ -34,7 +34,8 @@ is paid, or no one is — and produces a public, verifiable receipt.
 
 ## How it works
 
-1. **Create** — Connect Freighter on testnet, enter the title,
+1. **Create** — Connect your wallet on testnet (Freighter extension, or
+   Varial on mobile Chrome), enter the title,
    total amount, and 1–10 recipients with percentage shares totalling
    100%. Creating the invoice registers it in the CrewPay contract
    (`create_invoice`) and produces a shareable payment link containing the
@@ -66,8 +67,10 @@ in seconds without a wallet — demo state is never presented as on-chain.
 - **Frontend:** Vanilla HTML/CSS/JS, no build step. Stellar SDK and
   Freighter API load lazily from pinned CDN builds, so demo mode works
   even if the CDN is unreachable.
-- **Wallet:** Freighter on Stellar testnet (single **Connect Freighter**
-  button), with an explicit network check before signing.
+- **Wallet:** Single adaptive connect button on Stellar testnet —
+  **Connect Freighter** where the extension is present, **Connect wallet**
+  (Varial over WalletConnect) in normal mobile Chrome — with an explicit
+  network check before signing.
 - **Tests:** Node unit tests for the split/amount logic (integer units,
   7 decimals — no floating-point money), Rust unit tests for the contract.
 
@@ -79,7 +82,7 @@ in seconds without a wallet — demo state is never presented as on-chain.
 - **Contract explorer:**
   https://lab.stellar.org/r/testnet/contract/CDV33GDJ7U6PIQ536PY7JUNHKAZEIG76VJBOQKBUYCPYW45H2OPJYKOS
 - **Demo video:** [TODO: paste demo video link after recording — see DEMO.md]
-- **Live demo:** https://getcrewpay.vercel.app/ (demo mode works immediately; Freighter for the real testnet flow)
+- **Live demo:** https://getcrewpay.vercel.app/ (demo mode works immediately; Freighter extension or Varial on mobile for the real testnet flow)
 - **Proven testnet payment (15 December 2026):** 1 USDC invoice split
   70/20/10, created and paid through the live site; recipients received
   0.7 / 0.2 / 0.1 USDC.
@@ -105,9 +108,9 @@ faucet → create and pay an invoice).
 - **Demo mode is simulated.** Invoices with `demo-…` recipient IDs never
   touch the chain; the UI and receipts say DEMO.
 - **Wallet flow proven end-to-end** on 15 December 2026 (see the create
-  and pay transaction links above). Signing is via the Freighter
-  extension; an earlier phone-pairing path was removed from the UI after
-  it proved unreliable on mobile networks.
+  and pay transaction links above), signing via the Freighter extension.
+  Mobile Chrome offers Varial pairing over WalletConnect; that path is
+  implemented but not yet proven end-to-end on a real phone.
 - **Testnet only.** Not audited; must not be used with real funds.
 - No user accounts, email notifications, recurring invoices, fiat
   on/off-ramp, or invoice editing/cancellation after creation.
@@ -128,7 +131,7 @@ the world without bank accounts in the same country.
 
 ## Roadmap
 
-1. Polish the proven end-to-end wallet flow and add mobile signing back via a reliable route.
+1. Prove the mobile Varial pairing flow end-to-end on real phones and polish it.
 2. Recipient onboarding help: one-click trustline setup and
    "you've been added to an invoice" claim links.
 3. Invoice management: cancel/refund before payment, due dates,

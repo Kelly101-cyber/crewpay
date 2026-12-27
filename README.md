@@ -41,10 +41,13 @@ Built for **Stellar Hacks: Full Orbit** (submissions close 29 December 2026).
     [`38754ad4…496d8`](https://stellar.expert/explorer/testnet/tx/38754ad4dbb72f0eb5ea639b30ded93e1a68dd983616010a442fc3739d8496d8)
   - Pay invoice tx:
     [`3fcc522b…ac8ff`](https://stellar.expert/explorer/testnet/tx/3fcc522ba1a232d24ff1cabcac41541bd4de1a5c23ebf28391fbcf7265cac8ff)
-- ℹ️ Wallet connection is a single **Connect Freighter** button
-  (top-right). An earlier phone-pairing (WalletConnect) path was removed
-  from the UI after it proved unreliable on mobile networks; the Freighter
-  extension flow above is the supported signing path.
+- ℹ️ Wallet connection is a single adaptive button (top-right): where the
+  Freighter extension is present it reads **Connect Freighter**; in normal
+  mobile Chrome it reads **Connect wallet** and pairs with the Varial app
+  over WalletConnect (Open in Varial, or copy the pairing code into
+  Varial's QR scanner). The extension flow above is the proven signing
+  path; real-phone Varial pairing is implemented and awaiting its first
+  successful end-to-end test.
 - ✅ Split logic (`src/split.js`) with unit tests, using integer units
   (7 decimals) to avoid floating-point errors. The contract uses the same
   rounding rule, so the UI preview matches on-chain payouts.
@@ -117,10 +120,13 @@ stellar contract build     # builds the .wasm for deployment
 ## Project layout
 
 ```
-index.html / styles.css / app.js   Web UI (vanilla JS, no build step)
+index.html                         Landing page
+create.html / dashboard.html / pay.html  App pages (create, list, pay)
+styles.css / app.js                Shared styles + app logic (vanilla, no build)
 src/config.js                      Network/contract/USDC constants (sourced)
 src/stellar.js                     Wallet connect + contract invocation
-src/walletconnect.js               Legacy phone-pairing code (not wired into the UI)
+src/connect-mode.js                Chooses extension vs phone wallet mode
+src/walletconnect.js               Varial phone pairing over WalletConnect
 src/split.js                       Split/amount logic shared by UI + tests
 test/split.test.js                 Unit tests for the split logic
 contracts/crewpay/src/lib.rs       Soroban contract
@@ -135,10 +141,12 @@ SUBMISSION.md                      Draft hackathon submission text
 
 - Testnet only. This is not audited and must not be used for real funds.
 - Demo invoices (`demo-…` addresses) are simulated in the browser and
-  labelled DEMO; only invoices created with Freighter connected and real
+  labelled DEMO; only invoices created with a wallet connected and real
   addresses exist on-chain.
-- Signing uses the Freighter extension (see the proven testnet payment
-  above). There is no phone-pairing button in the current UI.
+- The proven signing path is the Freighter extension (see the testnet
+  payment above). Mobile Chrome instead offers Varial pairing over
+  WalletConnect; that path is implemented but not yet proven end-to-end
+  on a real phone.
 - No accounts, fiat on/off-ramp, recurring invoices, or notifications.
 - The payer and every recipient need a trustline for testnet USDC; the app
   checks this before paying and explains what's missing in plain English.
